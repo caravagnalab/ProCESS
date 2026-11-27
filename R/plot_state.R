@@ -64,8 +64,8 @@ plot_state <- function(simulation, color_map = NULL) {
   ggplot2::ggplot(counts) +
     ggplot2::geom_bar(stat = "identity",
                       ggplot2::aes(x = "",
-                                   y = .data$counts,
-                                   fill = .data$species)) +
+                                   y = counts,
+                                   fill = species)) +
     ggplot2::coord_polar(theta = "y") +
     ggplot2::theme_void(base_size = 10) +
     ggplot2::scale_fill_manual(values = color_map) +

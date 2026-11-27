@@ -67,30 +67,30 @@ annotate_forest <- function(forest_plot, forest, samples = TRUE, MRCAs = TRUE,
 
   # MRCAs
   if (MRCAs) {
-    sample_names <- samples_info %>% dplyr::pull(.data$name)
+    sample_names <- samples_info %>% dplyr::pull(name)
 
     MRCAs_cells <- lapply(sample_names,
                           function(s) {
                             forest$get_coalescent_cells(
                               forest$get_nodes() %>%
                                 dplyr::filter(sample %in% s) %>%
-                                dplyr::pull(.data$cell_id)
+                                dplyr::pull(cell_id)
                             ) %>%
                               dplyr::mutate(sample = s)
                           }) %>%
       Reduce(f = dplyr::bind_rows) %>%
-      dplyr::group_by(.data$cell_id) %>%
+      dplyr::group_by(cell_id) %>%
       dplyr::mutate(
-        cell_id = paste(.data$cell_id)
+        cell_id = paste(cell_id)
       ) %>%
       dplyr::summarise(
-        label = paste0("    ", .data$sample, collapse = "\n")
+        label = paste0("    ", sample, collapse = "\n")
       )
 
     layout <- forest_plot$data %>%
-      dplyr::select(.data$x, .data$y, .data$name) %>%
-      dplyr::mutate(cell_id = paste(.data$name)) %>%
-      dplyr::filter(.data$name %in% MRCAs_cells$cell_id) %>%
+      dplyr::select(x, y, name) %>%
+      dplyr::mutate(cell_id = paste(name)) %>%
+      dplyr::filter(name %in% MRCAs_cells$cell_id) %>%
       dplyr::left_join(MRCAs_cells, by = "cell_id")
 
 
@@ -98,15 +98,15 @@ annotate_forest <- function(forest_plot, forest, samples = TRUE, MRCAs = TRUE,
       forest_plot +
       ggplot2::geom_point(
         data = layout,
-        ggplot2::aes(x = .data$x, y = .data$y),
+        ggplot2::aes(x = x, y = y),
         color = "purple3",
         size = 3,
         pch = 21
       ) +
       ggplot2::geom_text(
         data = layout,
-        ggplot2::aes(x = .data$x, y = .data$y,
-                     label = .data$label),
+        ggplot2::aes(x = x, y = y,
+                     label = label),
         color = "purple3",
         size = 3,
         hjust = 0,
@@ -225,7 +225,7 @@ annotate_forest <- function(forest_plot, forest, samples = TRUE, MRCAs = TRUE,
       forest_plot <- forest_plot +
         ggplot2::geom_point(
           data = layout,
-          ggplot2::aes(x = .data$x, y = .data$y),
+          ggplot2::aes(x = x, y = y),
           fill = "#d68910",
           color = "#FF000000",
           size = 2,
@@ -237,8 +237,8 @@ annotate_forest <- function(forest_plot, forest, samples = TRUE, MRCAs = TRUE,
         forest_plot <- forest_plot +
           ggrepel::geom_label_repel(
             data = layout,
-            ggplot2::aes(x = .data$x, y = .data$y,
-                         label = .data$driver_id),
+            ggplot2::aes(x = x, y = y,
+                         label = driver_id),
             color = "#d68910",
             size = 2.5,
             hjust = 0,

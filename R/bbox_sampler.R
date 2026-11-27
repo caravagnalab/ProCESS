@@ -50,8 +50,8 @@ bbox_sampler <- function(simulation, which, n, n_w, n_h, nattempts = 100) {
   # where are cells of species which
   locations <- simulation$get_cells() %>%
     add_species_col() %>%
-    dplyr::filter(.data$species == which) %>%
-    dplyr::select(.data$position_x, .data$position_y)
+    dplyr::filter(species == which) %>%
+    dplyr::select(position_x, position_y)
 
   bof_p <- bof_q <- NULL
   bof_counts <- -1
@@ -66,7 +66,7 @@ bbox_sampler <- function(simulation, which, n, n_w, n_h, nattempts = 100) {
 
     nc <- simulation$get_cells(p, q) %>%
       add_species_col() %>%
-      dplyr::filter(.data$species == which) %>%
+      dplyr::filter(species == which) %>%
       nrow()
 
     if (nc > bof_counts) {

@@ -42,12 +42,12 @@ plot_firings <- function(simulation) {
 
   plot <- ggplot2::ggplot(firings) +
     ggplot2::geom_bar(stat = "identity",
-                      ggplot2::aes(x = "", y = .data$fired,
-                                   fill = .data$event))
+                      ggplot2::aes(x = "", y = fired,
+                                   fill = event))
   if ("epistate" %in% colnames(firings)) {
-    plot <- plot + ggplot2::facet_grid(.data$mutant ~ .data$epistate)
+    plot <- plot + ggplot2::facet_grid(mutant ~ epistate)
   } else {
-    plot <- plot + ggplot2::facet_grid(.data$mutant)
+    plot <- plot + ggplot2::facet_grid(rows = ggplot2::vars(mutant))
   }
 
   plot + ggplot2::coord_polar(theta = "y") +

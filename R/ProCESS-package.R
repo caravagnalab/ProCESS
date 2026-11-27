@@ -411,7 +411,7 @@ WGD <- NULL
     if (nrow(counts_tab) > 0) {
       counts_tab <- counts_tab %>%
         dplyr::mutate(
-          `%` = 100 * .data$counts / sum(.data$counts)
+          `%` = 100 * counts / sum(counts)
         )
 
       rates <- object$get_rates()
@@ -423,41 +423,41 @@ WGD <- NULL
 
       if (with_epigenetics) {
         rates <- rates %>%
-          dplyr::mutate(species = species_name(.data$mutant, .data$epistate),
-                        dest = species_name(.data$mutant,
-                                            .data$first.child.epistate)) %>%
-          dplyr::select(.data$species, .data$event,
-                        .data$dest, .data$rate)
+          dplyr::mutate(species = species_name(mutant, epistate),
+                        dest = species_name(mutant,
+                                            first.child.epistate)) %>%
+          dplyr::select(species, event,
+                        dest, rate)
         counts_tab <- counts_tab %>%
-          dplyr::mutate(species = species_name(.data$mutant,
-                                               .data$epistate)) %>%
-          dplyr::select(.data$species, .data$counts, .data$`%`)
+          dplyr::mutate(species = species_name(mutant,
+                                               epistate)) %>%
+          dplyr::select(species, counts, `%`)
       } else {
         rates <- rates %>%
-          dplyr::mutate(species = .data$mutant) %>%
-          dplyr::select(.data$species, .data$event, .data$rate)
+          dplyr::mutate(species = mutant) %>%
+          dplyr::select(species, event, rate)
         counts_tab <- counts_tab %>%
-          dplyr::mutate(species = .data$mutant) %>%
-          dplyr::select(.data$species, .data$counts, .data$`%`)
+          dplyr::mutate(species = mutant) %>%
+          dplyr::select(species, counts, `%`)
       }
 
-      death_rates <- rates %>% dplyr::filter(.data$event == "death") %>%
-        dplyr::mutate(death = .data$rate) %>%
-        dplyr::select(.data$species, .data$death)
+      death_rates <- rates %>% dplyr::filter(event == "death") %>%
+        dplyr::mutate(death = rate) %>%
+        dplyr::select(species, death)
 
       duplication_rates <- rates %>%
-        dplyr::filter(.data$event == "duplication") %>%
-        dplyr::mutate(duplication = .data$rate) %>%
-        dplyr::select(.data$species, .data$duplication)
+        dplyr::filter(event == "duplication") %>%
+        dplyr::mutate(duplication = rate) %>%
+        dplyr::select(species, duplication)
 
       my_tab <- duplication_rates %>%
         dplyr::full_join(death_rates, by = c("species")) %>%
         dplyr::full_join(counts_tab, by = c("species")) %>%
-        dplyr::mutate(death = dplyr::coalesce(.data$death, 0),
-                      duplication = dplyr::coalesce(.data$duplication, 0)) %>%
-        dplyr::select(.data$species, .data$duplication,
-                      .data$death, .data$counts, .data$`%`) %>%
-        dplyr::arrange(.data$species)
+        dplyr::mutate(death = dplyr::coalesce(death, 0),
+                      duplication = dplyr::coalesce(duplication, 0)) %>%
+        dplyr::select(species, duplication,
+                      death, counts, `%`) %>%
+        dplyr::arrange(species)
       rm(duplication_rates)
       rm(death_rates)
 
@@ -475,10 +475,10 @@ WGD <- NULL
 
         cli::cli_h3(text = "Epigenetic switches")
         switch_rates <- rates %>%
-          dplyr::filter(.data$event != "death" & !is.na(.data$dest) &
-                        .data$species != .data$dest) %>%
-          dplyr::select(.data$species, .data$rate, .data$dest) %>%
-          dplyr::arrange(.data$species, .data$dest)
+          dplyr::filter(event != "death" & !is.na(dest) &
+                        species != dest) %>%
+          dplyr::select(species, rate, dest) %>%
+          dplyr::arrange(species, dest)
 
         colnames(switch_rates)[2] <- " \u03B5 "
 
@@ -494,9 +494,9 @@ WGD <- NULL
 
       if (with_epigenetics) {
         f_table <- f_table %>%
-          dplyr::mutate(species = species_name(.data$mutant, .data$epistate))
+          dplyr::mutate(species = species_name(mutant, epistate))
       } else {
-        f_table <- f_table %>% dplyr::mutate(species = .data$mutant)
+        f_table <- f_table %>% dplyr::mutate(species = mutant)
       }
 
       cli::cli_h3(text = paste("Firings:", sum(f_table$fired), "total"))
@@ -506,7 +506,7 @@ WGD <- NULL
 
         for (s in my_tab$species) {
           s_ftab <- f_table %>% dplyr::filter(species == s) %>%
-            dplyr::arrange(.data$event)
+            dplyr::arrange(event)
 
           if (with_epigenetics) {
             sprintf(

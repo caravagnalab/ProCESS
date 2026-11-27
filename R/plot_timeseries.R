@@ -59,10 +59,10 @@ plot_timeseries <- function(simulation, color_map = NULL) {
                            levels = unique(names(color_map)))
 
   ggplot2::ggplot(counts) +
-    ggplot2::geom_line(ggplot2::aes(x = time, y = .data$count,
-                                    color = .data$species)) +
-    ggplot2::geom_point(ggplot2::aes(x = time, y = .data$count,
-                                     color = .data$species)) +
+    ggplot2::geom_line(ggplot2::aes(x = time, y = count,
+                                    color = species)) +
+    ggplot2::geom_point(ggplot2::aes(x = time, y = count,
+                                     color = species)) +
     ggplot2::labs(
       x = "Time", y = "Cell count",
       color = "Species"

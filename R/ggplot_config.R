@@ -75,11 +75,11 @@ species_name <- function(mutant, epistate) {
 add_species_col <- function(data, col_name = "species") {
   if ("epistate" %in% colnames(data)) {
     new_data <- data %>% dplyr::mutate(
-      !!dplyr::sym(col_name) := species_name(.data$mutant, .data$epistate)
+      !!dplyr::sym(col_name) := species_name(mutant, epistate)
     )
   } else {
     new_data <- data %>% dplyr::mutate(
-      !!dplyr::sym(col_name) := .data$mutant
+      !!dplyr::sym(col_name) := mutant
     )
   }
 
@@ -150,7 +150,7 @@ get_species_colors <- function(object, pal_name = "Dark2",
                                min_mutants = 4) {
   if (inherits(object, "Rcpp_TissueSimulation")) {
     data <- object$get_counts() %>%
-      dplyr::select(-.data$counts, -.data$overall)
+      dplyr::select(-counts, -overall)
   } else if (inherits(object, "Rcpp_SampleForest")
              ||inherits(object, "Rcpp_PhylogeneticForest")) {
     data <- object$get_species_info()
@@ -166,7 +166,7 @@ get_species_colors <- function(object, pal_name = "Dark2",
   }
 
   mutants <- data %>%
-    dplyr::pull(.data$mutant) %>% unique()
+    dplyr::pull(mutant) %>% unique()
 
   mutant_color_map <- get_mutant_colors(mutants, pal_name = pal_name,
                                         min_mutants = min_mutants)
@@ -174,7 +174,7 @@ get_species_colors <- function(object, pal_name = "Dark2",
   if ("epistate" %in% colnames(data)) {
 
     epistates <- data %>%
-      dplyr::pull(.data$epistate) %>% unique()
+      dplyr::pull(epistate) %>% unique()
 
     epistate_shade_map <- get_epistate_shade_map(epistates)
 

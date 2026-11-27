@@ -49,7 +49,7 @@ add_driver_mutation_labels <- function(
 
   if (!"mutant" %in% colnames(driver_mutations)) {
     driver_mutations <- driver_mutations %>%
-        dplyr::mutate(mutant = .data$cause)
+        dplyr::mutate(mutant = cause)
   }
 
   ggb <- ggplot2::ggplot_build(plot)
@@ -59,10 +59,10 @@ add_driver_mutation_labels <- function(
     facet_p$y_max[i] <- ggb$layout$panel_params[[i]]$y.range[2]
   }
 
-  drivers <- data %>% dplyr::filter(.data$nature == "driver") %>%
-    dplyr::left_join(facet_p %>% dplyr::select(.data$sample,
-                                               .data$y_max,
-                                               .data$PANEL),
+  drivers <- data %>% dplyr::filter(nature == "driver") %>%
+    dplyr::left_join(facet_p %>% dplyr::select(sample,
+                                               y_max,
+                                               PANEL),
                      by = c("sample"))
 
   if (!is.null(driver_mutations)) {
@@ -95,14 +95,6 @@ add_driver_mutation_labels <- function(
 
   x_expr <- get_value_expr(x_value)
   y_expr <- get_value_expr(y_value)
-
-  has_legend <- function(plot) {
-    g <- ggplot2::ggplotGrob(plot)
-
-    matching_indices <- grepl(paste0("^", prefix), g$layout$name)
-
-    !all(unlist(lapply(g$grobs[matching_indices], inherits, "zeroGrob")))
-  }
 
   plot <- plot +
     ggnewscale::new_scale_fill()
@@ -142,7 +134,7 @@ add_driver_mutation_labels <- function(
   }
 
   mutants <- driver_mutations %>%
-    dplyr::select(.data$mutant) %>% unique()
+    dplyr::select(mutant) %>% unique()
 
   plot +
     ggplot2::scale_fill_manual(values = get_species_colors(mutants),
@@ -154,7 +146,7 @@ add_driver_mutation_labels <- function(
 
 # filter germinal mutations from data
 filter_germinal <- function(data) {
-  data %>% dplyr::filter(.data$nature != "germinal")
+  data %>% dplyr::filter(nature != "germinal")
 }
 
 # setup input data for plotting
@@ -224,7 +216,7 @@ setup_data_for_plotting <- function(
       stop(paste("Invalid sample names in samples parameter:",
                  paste0(wrong_names, collapse = ", ")))
     }
-    data <- data %>% dplyr::filter(.data$sample %in% samples)
+    data <- data %>% dplyr::filter(sample %in% samples)
   }
 
   result <- list("data" = data, "normal" = normal_data,
@@ -251,12 +243,12 @@ setup_VAF_data_for_plotting <- function(
                                     driver_mutations)
 
   data <- result$data %>%
-    dplyr::filter(.data$VAF > 0) %>%
-    dplyr::filter(.data$VAF <= max(cuts) & .data$VAF >= min(cuts))
+    dplyr::filter(VAF > 0) %>%
+    dplyr::filter(VAF <= max(cuts) & VAF >= min(cuts))
 
   normal <- result$normal %>%
-    dplyr::filter(.data$VAF > 0) %>%
-    dplyr::filter(.data$VAF <= max(cuts) & .data$VAF >= min(cuts))
+    dplyr::filter(VAF > 0) %>%
+    dplyr::filter(VAF <= max(cuts) & VAF >= min(cuts))
 
   filtered_result <- list("data" = data, "normal" = normal,
                           "driver_mutations" = result$driver_mutations)

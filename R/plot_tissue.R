@@ -169,8 +169,8 @@
 #'                            & cells$position_x <= 400
 #'                            & cells$position_y >= 300
 #'                            & cells$position_y <= 500,
-#'                            .data$mutant,
-#'                            paste(.data$mutant, "outside"))) %>%
+#'                            mutant,
+#'                            paste(mutant, "outside"))) %>%
 #'     pull(label)
 #' }
 #'
@@ -209,13 +209,13 @@ plot_tissue <- function(simulation, num_of_bins = 100,
     } else {
       samples <- simulation$get_samples_info()
 
-      sample_info <- samples %>% dplyr::filter(.data$name == before_sample)
+      sample_info <- samples %>% dplyr::filter(name == before_sample)
 
       selected_samples <- samples %>%
-        dplyr::filter(.data$time == sample_info$time[[1]])
+        dplyr::filter(time == sample_info$time[[1]])
 
       first_sample_at_time <- samples %>%
-        dplyr::filter(.data$id == min(selected_samples$id))
+        dplyr::filter(id == min(selected_samples$id))
 
       cells <- simulation$get_cells(first_sample_at_time$name[[1]])
 
@@ -225,7 +225,7 @@ plot_tissue <- function(simulation, num_of_bins = 100,
     if (is.null(before_sample)) {
       samples <- simulation$get_samples_info()
 
-      sample_info <- samples %>% dplyr::filter(.data$name == at_sample)
+      sample_info <- samples %>% dplyr::filter(name == at_sample)
 
       from_id <- sample_info$id[[1]]
 
@@ -268,7 +268,7 @@ plot_tissue <- function(simulation, num_of_bins = 100,
       dplyr::filter(focus_function(cells))
     masked_cells <- cells %>%
       dplyr::filter(!focus_function(cells)) %>%
-      dplyr::mutate(alpha_level = .data$alpha_level * 0.7)
+      dplyr::mutate(alpha_level = alpha_level * 0.7)
   }
 
   tissue_sizes <- simulation$get_tissue_size()
@@ -279,11 +279,11 @@ plot_tissue <- function(simulation, num_of_bins = 100,
   pl <- ggplot2::ggplot() +
     ggplot2::stat_summary_hex(
       data = masked_cells,
-      ggplot2::aes(x = .data$position_x,
-                   y = .data$position_y,
-                   fill = ggplot2::stage(start = .data$label,
+      ggplot2::aes(x = position_x,
+                   y = position_y,
+                   fill = ggplot2::stage(start = label,
                                          after_stat = NULL),
-                   z = .data$alpha_level,
+                   z = alpha_level,
                    alpha = ggplot2::after_stat(value)),
       fun = max,
       binwidth = c(bin_width_x, bin_width_y),
@@ -291,9 +291,9 @@ plot_tissue <- function(simulation, num_of_bins = 100,
     ) +
     ggplot2::stat_summary_hex(
       data = masked_cells,
-      ggplot2::aes(x = .data$position_x,
-                   y = .data$position_y,
-                   z = .data$alpha_level,
+      ggplot2::aes(x = position_x,
+                   y = position_y,
+                   z = alpha_level,
                    fill = NA,
                    alpha = ggplot2::after_stat(value)),
       fill = "grey70",
@@ -303,11 +303,11 @@ plot_tissue <- function(simulation, num_of_bins = 100,
     ) +
     ggplot2::stat_summary_hex(
       data = highlighted_cells,
-      ggplot2::aes(x = .data$position_x,
-                   y = .data$position_y,
-                   fill = ggplot2::stage(start = .data$label,
+      ggplot2::aes(x = position_x,
+                   y = position_y,
+                   fill = ggplot2::stage(start = label,
                                          after_stat = NULL),
-                   z = .data$alpha_level,
+                   z = alpha_level,
                    alpha = ggplot2::after_stat(value)),
       fun = max,
       binwidth = c(bin_width_x, bin_width_y),
@@ -337,8 +337,8 @@ plot_tissue <- function(simulation, num_of_bins = 100,
     if (plot_next_sample_regions) {
       if (is.null(before_sample)) {
         selected_samples <- samples %>%
-          dplyr::filter(.data$time == sample_info$time[[1]],
-                        .data$id >= from_id)
+          dplyr::filter(time == sample_info$time[[1]],
+                        id >= from_id)
       }
 
       for (row_idx in seq_len(nrow(selected_samples))) {

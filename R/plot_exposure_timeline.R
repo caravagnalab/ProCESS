@@ -22,8 +22,8 @@ get_exposure_ends <- function(phylo_forest) {
   for (t in time_points) {
     for (signature in signatures) {
       if (nrow(exposure %>%
-                 dplyr::filter(.data$time == t,
-                               .data$signature == signature)) == 0) {
+                 dplyr::filter(time == t,
+                               signature == signature)) == 0) {
         exposure[nrow(exposure)+1,] <- c(as.numeric(t), signature,
                                          as.numeric(0), gsub("[0-9]*$","",
                                                              signature))
@@ -88,7 +88,7 @@ plot_exposure_timeline <- function(phylogenetic_forest, linewidth = 0.8,
 
   if (mutation_type != "all") {
     exposure_df <- exposure_df %>%
-      dplyr::filter(.data$type == mutation_type)
+      dplyr::filter(type == mutation_type)
   }
 
   signames <- exposure_df %>% dplyr::pull(signature) %>% unique
@@ -97,14 +97,14 @@ plot_exposure_timeline <- function(phylogenetic_forest, linewidth = 0.8,
   line_shift <- 0.005 * linewidth
 
   exposure_df <- exposure_df %>% dplyr::group_by(time,exposure) %>%
-    dplyr::mutate(line_pos = .data$exposure +
+    dplyr::mutate(line_pos = exposure +
                     line_shift * (dplyr::row_number() - 1))
 
   p <- ggplot2::ggplot(data = exposure_df,
-                       ggplot2::aes(x = time, y = .data$line_pos,
+                       ggplot2::aes(x = time, y = line_pos,
                                     group = signature, color = signature)) +
-    ggplot2::geom_segment(ggplot2::aes(xend = .data$end_time,
-                                       yend = .data$line_pos),
+    ggplot2::geom_segment(ggplot2::aes(xend = end_time,
+                                       yend = line_pos),
                           linewidth = linewidth) +
     ggplot2::ylim(0, 1) +
     ggplot2::labs(x = "Time Point", y = "Signature Exposure") +

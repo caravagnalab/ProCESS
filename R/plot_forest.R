@@ -17,9 +17,9 @@
 
 sample_shape <- function(nodes) {
   nodes %>%
-    dplyr::mutate(shape_label = ifelse(is.na(.data$sample), "N/A",
-                                       .data$sample)) %>%
-    dplyr::pull(.data$shape_label)
+    dplyr::mutate(shape_label = ifelse(is.na(sample), "N/A",
+                                       sample)) %>%
+    dplyr::pull(shape_label)
 }
 
 #' Plot a sample forest
@@ -79,7 +79,7 @@ sample_shape <- function(nodes) {
 #'
 #'   T <- max(nodes$birth_time)
 #'   nodes %>%
-#'     mutate(alpha = (T-.data$birth_time)/T) %>%
+#'     mutate(alpha = (T-birth_time)/T) %>%
 #'     pull(alpha)
 #' }
 #'
@@ -177,15 +177,15 @@ plot_forest <- function(forest, highlight_sample = NULL, color_map = NULL,
     forest_data <- forest_data %>%
       dplyr::as_tibble() %>%
       dplyr::rename(
-        from = .data$ancestor,
-        to = .data$cell_id
+        from = ancestor,
+        to = cell_id
       ) %>%
-      dplyr::select(.data$from, .data$to, .data$sample,
-                    .data$shape_label, .data$color_label,
-                    .data$birth_time, .data$alpha_level)
+      dplyr::select(from, to, sample,
+                    shape_label, color_label,
+                    birth_time, alpha_level)
 
     first_cell <- forest_data %>%
-      dplyr::filter(.data$birth_time == 0)
+      dplyr::filter(birth_time == 0)
 
     forest_data <- forest_data %>%
       dplyr::add_row(from = NA, to = NA,
@@ -193,9 +193,9 @@ plot_forest <- function(forest, highlight_sample = NULL, color_map = NULL,
                      shape_label = first_cell[1, ]$shape_label,
                      birth_time = 0) %>%
       dplyr::mutate(
-        from = ifelse(is.na(.data$from), "WT", .data$from),
-        to = ifelse(is.na(.data$to), "WT", .data$to),
-        sample = ifelse(is.na(.data$sample), "N/A", .data$sample),
+        from = ifelse(is.na(from), "WT", from),
+        to = ifelse(is.na(to), "WT", to),
+        sample = ifelse(is.na(sample), "N/A", sample),
         highlight = FALSE
       )
 
@@ -215,8 +215,8 @@ plot_forest <- function(forest, highlight_sample = NULL, color_map = NULL,
       tidygraph::activate("nodes") %>%
       dplyr::left_join(
         forest_data %>%
-          dplyr::rename(name = .data$to) %>%
-          dplyr::mutate(name = as.character(.data$name)),
+          dplyr::rename(name = to) %>%
+          dplyr::mutate(name = as.character(name)),
         by = "name"
       )
 
@@ -238,7 +238,7 @@ plot_forest <- function(forest, highlight_sample = NULL, color_map = NULL,
 
     point_size <- c(.5, rep(1, nsamples))
     names(point_size) <- c("N/A", forest$get_samples_info() %>%
-                             dplyr::pull(.data$name))
+                             dplyr::pull(name))
 
     # Plot the graph
     graph_plot <- ggraph::ggraph(layout, "tree") +
@@ -246,19 +246,19 @@ plot_forest <- function(forest, highlight_sample = NULL, color_map = NULL,
                              ggplot2::aes(edge_color = ifelse(highlight,
                                                               "indianred3",
                                                               "black"),
-                                          alpha = .data$edge_alpha))
+                                          alpha = edge_alpha))
 
     if (is.null(shape_label_function)) {
       graph_plot <- graph_plot +
-        ggraph::geom_node_point(ggplot2::aes(color = .data$color_label,
-                                             alpha = .data$alpha_level,
-                                             size = .data$sample))
+        ggraph::geom_node_point(ggplot2::aes(color = color_label,
+                                             alpha = alpha_level,
+                                             size = sample))
     } else {
       graph_plot <- graph_plot +
-        ggraph::geom_node_point(ggplot2::aes(color = .data$color_label,
-                                             shape = .data$shape_label,
-                                             alpha = .data$alpha_level,
-                                             size = .data$sample)) +
+        ggraph::geom_node_point(ggplot2::aes(color = color_label,
+                                             shape = shape_label,
+                                             alpha = alpha_level,
+                                             size = sample)) +
         ggplot2::scale_shape_manual(values = c(0:nsamples + 1))
     }
 
@@ -312,7 +312,7 @@ paths_to_sample <- function(forest_data, sample) {
       queue <- dplyr::bind_rows(queue, to_add) %>% dplyr::distinct()
 
       # Recursion
-      to <- c(to, to_add %>% dplyr::pull(.data$from)) %>% unique()
+      to <- c(to, to_add %>% dplyr::pull(from)) %>% unique()
     }
   }
 

@@ -92,7 +92,7 @@ plot_DR <- function(
   }
 
   data <- setup_data$data %>%
-    dplyr::filter(.data$sample != "normal.sample")
+    dplyr::filter(sample != "normal.sample")
 
   N <- min(N, nrow(data))
 
@@ -101,31 +101,31 @@ plot_DR <- function(
                      by = c("chr", "from", "ref", "alt")) %>%
     dplyr::mutate(DR = DP.tumour / DP.normal) %>%
     dplyr::sample_n(N) %>%
-    dplyr::arrange(.data$chr, .data$from) %>%
+    dplyr::arrange(chr, from) %>%
     dplyr::mutate(abs_pos = 1:dplyr::n())
 
   chr_limits <- data %>%
-    dplyr::group_by(.data$chr) %>%
-    dplyr::filter(.data$abs_pos == min(.data$abs_pos)) %>%
-    dplyr::pull(.data$abs_pos)
+    dplyr::group_by(chr) %>%
+    dplyr::filter(abs_pos == min(abs_pos)) %>%
+    dplyr::pull(abs_pos)
   chr_limits <- c(chr_limits, max(data$abs_pos))
 
   chr_means <- data %>%
-    dplyr::group_by(.data$chr) %>%
-    dplyr::summarise(mean_pos = (max(.data$abs_pos) +
-                                   min(.data$abs_pos)) / 2) %>%
-    dplyr::pull(.data$mean_pos)
+    dplyr::group_by(chr) %>%
+    dplyr::summarise(mean_pos = (max(abs_pos) +
+                                   min(abs_pos)) / 2) %>%
+    dplyr::pull(mean_pos)
 
   if (!is.null(labels)) {
     plot <- data %>%
-      ggplot2::ggplot(mapping = ggplot2::aes(x = .data$abs_pos,
-                                             y = .data$DR,
-                                             color = .data$labels.tumour)) +
+      ggplot2::ggplot(mapping = ggplot2::aes(x = abs_pos,
+                                             y = DR,
+                                             color = labels.tumour)) +
       ggplot2::labs(color = setup_data$label_name)
   } else {
     plot <- data %>%
-      ggplot2::ggplot(mapping = ggplot2::aes(x = .data$abs_pos,
-                                             y = .data$DR))
+      ggplot2::ggplot(mapping = ggplot2::aes(x = abs_pos,
+                                             y = DR))
   }
 
   plot +
@@ -224,12 +224,12 @@ plot_BAF <- function(
                                             driver_mutations, cuts)
 
   tumour_data <- setup_data$data %>%
-    dplyr::filter(.data$sample != "normal.sample")
+    dplyr::filter(sample != "normal.sample")
 
   tumour_data$BAF <- pmin(tumour_data$VAF, 1 - tumour_data$VAF)
 
   tumour_data_no_drivers <- tumour_data %>%
-    dplyr::filter(.data$nature != "driver")
+    dplyr::filter(nature != "driver")
 
   N <- min(N, nrow(tumour_data_no_drivers))
 
@@ -237,34 +237,34 @@ plot_BAF <- function(
     dplyr::sample_n(N)
 
   driver_data <- tumour_data %>%
-    dplyr::filter(.data$nature == "driver")
+    dplyr::filter(nature == "driver")
 
   data <- dplyr::bind_rows(data, driver_data) %>%
-    dplyr::arrange(.data$chr, .data$from) %>%
+    dplyr::arrange(chr, from) %>%
     dplyr::mutate(abs_pos = 1:dplyr::n())
 
   chr_limits <- data %>%
-    dplyr::group_by(.data$chr) %>%
-    dplyr::filter(.data$abs_pos == min(.data$abs_pos)) %>%
+    dplyr::group_by(chr) %>%
+    dplyr::filter(abs_pos == min(abs_pos)) %>%
     dplyr::pull(abs_pos)
   chr_limits <- c(chr_limits, max(data$abs_pos))
 
   chr_means <- data %>%
-    dplyr::group_by(.data$chr) %>%
-    dplyr::summarise(mean_pos = (max(.data$abs_pos) +
-                                   min(.data$abs_pos)) / 2) %>%
-    dplyr::pull(.data$mean_pos)
+    dplyr::group_by(chr) %>%
+    dplyr::summarise(mean_pos = (max(abs_pos) +
+                                   min(abs_pos)) / 2) %>%
+    dplyr::pull(mean_pos)
 
   if (!is.null(labels)) {
     plot <- data %>%
-      ggplot2::ggplot(mapping = ggplot2::aes(x = .data$abs_pos,
-                                             y = .data$BAF,
+      ggplot2::ggplot(mapping = ggplot2::aes(x = abs_pos,
+                                             y = BAF,
                                              color = labels)) +
       ggplot2::labs(color = setup_data$label_name)
   } else {
     plot <- data %>%
-      ggplot2::ggplot(mapping = ggplot2::aes(x = .data$abs_pos,
-                                             y = .data$BAF))
+      ggplot2::ggplot(mapping = ggplot2::aes(x = abs_pos,
+                                             y = BAF))
   }
 
   plot <- plot +
@@ -368,10 +368,10 @@ plot_VAF <- function(
                                             driver_mutations, cuts)
 
   tumour_data <- setup_data$data %>%
-    dplyr::filter(.data$sample != "normal.sample")
+    dplyr::filter(sample != "normal.sample")
 
   tumour_data_no_drivers <- tumour_data %>%
-    dplyr::filter(.data$nature != "driver")
+    dplyr::filter(nature != "driver")
 
   N <- min(N, nrow(tumour_data_no_drivers))
 
@@ -379,34 +379,34 @@ plot_VAF <- function(
     dplyr::sample_n(N)
 
   driver_data <- tumour_data %>%
-    dplyr::filter(.data$nature == "driver")
+    dplyr::filter(nature == "driver")
 
   data <- dplyr::bind_rows(data, driver_data) %>%
-    dplyr::arrange(.data$chr, .data$from) %>%
+    dplyr::arrange(chr, from) %>%
     dplyr::mutate(abs_pos = 1:dplyr::n())
 
   chr_limits <- data %>%
-    dplyr::group_by(.data$chr) %>%
-    dplyr::filter(.data$abs_pos == min(.data$abs_pos)) %>%
-    dplyr::pull(.data$abs_pos)
+    dplyr::group_by(chr) %>%
+    dplyr::filter(abs_pos == min(abs_pos)) %>%
+    dplyr::pull(abs_pos)
   chr_limits <- c(chr_limits, max(data$abs_pos))
 
   chr_means <- data %>%
-    dplyr::group_by(.data$chr) %>%
-    dplyr::summarise(mean_pos = (max(.data$abs_pos) +
-                                   min(.data$abs_pos)) / 2) %>%
-    dplyr::pull(.data$mean_pos)
+    dplyr::group_by(chr) %>%
+    dplyr::summarise(mean_pos = (max(abs_pos) +
+                                   min(abs_pos)) / 2) %>%
+    dplyr::pull(mean_pos)
 
   if (!is.null(labels)) {
     plot <- data %>%
-      ggplot2::ggplot(mapping = ggplot2::aes(x = .data$abs_pos,
-                                             y = .data$VAF,
+      ggplot2::ggplot(mapping = ggplot2::aes(x = abs_pos,
+                                             y = VAF,
                                              color = labels)) +
       ggplot2::labs(color = setup_data$label_name)
   } else {
     plot <- data %>%
-      ggplot2::ggplot(mapping = ggplot2::aes(x = .data$abs_pos,
-                                             y = .data$VAF))
+      ggplot2::ggplot(mapping = ggplot2::aes(x = abs_pos,
+                                             y = VAF))
   }
 
   plot <- plot +

@@ -22,8 +22,8 @@ collapse_loops <- function(df_edges) {
     parent <- queue[1]
     Q <- c(Q, parent)
 
-    w_edg <- df_edges %>% dplyr::filter(.data$Parent == parent,
-                                        !(.data$Identity %in% Q))
+    w_edg <- df_edges %>% dplyr::filter(Parent == parent,
+                                        !(Identity %in% Q))
 
     collapsed_graph <- dplyr::bind_rows(collapsed_graph, w_edg)
 
@@ -76,8 +76,8 @@ plot_muller <- function(simulation, color_map = NULL) {
   df_populations <- simulation$get_count_history() %>%
     dplyr::as_tibble() %>%
     add_species_col(col_name = "Identity") %>%
-    dplyr::rename(Generation = .data$time, Population = .data$count) %>%
-    dplyr::select(.data$Generation, .data$Identity, .data$Population)
+    dplyr::rename(Generation = time, Population = count) %>%
+    dplyr::select(Generation, Identity, Population)
 
   for (species in unique(df_populations$Identity)) {
     df_populations <- df_populations %>% dplyr::add_row(Generation = 0,
@@ -92,27 +92,27 @@ plot_muller <- function(simulation, color_map = NULL) {
   df_edges <- simulation$get_lineage_graph() %>%
     # dplyr::mutate(lblr = paste(ancestor, progeny),
     # lbrl = paste(progeny, ancestor)) %>%
-    dplyr::distinct(.data$ancestor, .data$progeny) %>%
-    dplyr::rename(Parent = .data$ancestor, Identity = .data$progeny) %>%
-    dplyr::select(.data$Parent, .data$Identity)
+    dplyr::distinct(ancestor, progeny) %>%
+    dplyr::rename(Parent = ancestor, Identity = progeny) %>%
+    dplyr::select(Parent, Identity)
 
   # Remove loops
   df_edges <- collapse_loops(df_edges)
 
   max_tumour_size <- df_populations %>%
-    dplyr::group_by(.data$Generation) %>%
-    dplyr::summarise(Population = sum(.data$Population)) %>%
-    dplyr::pull(.data$Population) %>%
+    dplyr::group_by(Generation) %>%
+    dplyr::summarise(Population = sum(Population)) %>%
+    dplyr::pull(Population) %>%
     max()
 
   max_tumour_size <- max_tumour_size * 1.05
 
   # Wild-type dynamics
   wt_dynamics <- df_populations %>%
-    dplyr::group_by(.data$Generation) %>%
-    dplyr::summarise(Population = sum(.data$Population)) %>%
+    dplyr::group_by(Generation) %>%
+    dplyr::summarise(Population = sum(Population)) %>%
     dplyr::mutate(Identity = "Wild-type",
-                  Population = max_tumour_size - .data$Population)
+                  Population = max_tumour_size - Population)
 
   t_wt_dynamics <- dplyr::bind_rows(
     wt_dynamics,

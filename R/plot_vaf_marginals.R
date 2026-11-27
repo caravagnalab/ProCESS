@@ -17,11 +17,11 @@
 # add labels for driver mutations
 add_marginals_driver_mutation_labels <- function(plot, data, driver_mutations) {
 
-  drivers <- data %>% dplyr::filter(.data$nature == "driver")
+  drivers <- data %>% dplyr::filter(nature == "driver")
 
   if (!"mutant" %in% colnames(drivers)) {
     drivers <- drivers %>%
-      dplyr::mutate(mutant = .data$cause)
+      dplyr::mutate(mutant = cause)
   }
 
   if (!is.null(driver_mutations)) {
@@ -182,30 +182,30 @@ plot_VAF_marginals <- function(
 
   lapply(seq_len(ncol(combinations)), function(i) {
     couple <- combinations[, i]
-    d1 <- data %>% dplyr::filter(.data$sample == couple[1])
-    d2 <- data %>% dplyr::filter(.data$sample == couple[2])
+    d1 <- data %>% dplyr::filter(sample == couple[1])
+    d2 <- data %>% dplyr::filter(sample == couple[2])
 
     djoin <- dplyr::full_join(d1, d2, by = c("chr", "from", "ref", "alt",
                                              "nature", "cause")) %>%
-      dplyr::mutate(VAF.x = ifelse(is.na(.data$VAF.x), 0, .data$VAF.x)) %>%
-      dplyr::mutate(VAF.y = ifelse(is.na(.data$VAF.y), 0, .data$VAF.y))
+      dplyr::mutate(VAF.x = ifelse(is.na(VAF.x), 0, VAF.x)) %>%
+      dplyr::mutate(VAF.y = ifelse(is.na(VAF.y), 0, VAF.y))
 
     if (!is.null(labels)) {
       djoin <- djoin %>%
-        dplyr::mutate(labels.x = ifelse(is.na(.data$labels.x),
-                                        .data$labels.y, .data$labels.x))
+        dplyr::mutate(labels.x = ifelse(is.na(labels.x),
+                                        labels.y, labels.x))
     }
 
     if (!is.null(labels)) {
       plot <- djoin %>%
-        ggplot2::ggplot(mapping = ggplot2::aes(x = .data$VAF.x,
-                                               y = .data$VAF.y,
-                                               col = .data$labels.x)) +
+        ggplot2::ggplot(mapping = ggplot2::aes(x = VAF.x,
+                                               y = VAF.y,
+                                               col = labels.x)) +
         ggplot2::labs(col = djoin$labels.x)
     } else {
       plot <- djoin %>%
-        ggplot2::ggplot(mapping = ggplot2::aes(x = .data$VAF.x,
-                                               y = .data$VAF.y))
+        ggplot2::ggplot(mapping = ggplot2::aes(x = VAF.x,
+                                               y = VAF.y))
     }
 
     plot <- plot +

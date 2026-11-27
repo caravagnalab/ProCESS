@@ -405,13 +405,6 @@ get_tissue_forest_frame_gen <- function(simulation) {
     # load the local copy of the forest
     local_forest <- load_forest(forest_tmp_file, quiet = TRUE)
 
-    # a focus function that highlights the cells represented by
-    # the sample forest
-    in_sample_forest <- function(cells) {
-      # sample_forest has been defined in four_mutants.md
-      local_forest$represents_cell(cells$cell_id)
-    }
-
     # build a color map for in and off forest cells
     color_map <- get_species_colors(local_forest)
 

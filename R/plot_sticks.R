@@ -88,9 +88,9 @@ plot_sticks <- function(forest, labels = NULL, cls = NULL) {
 
   forest_data <- forest$get_nodes() %>%
     add_species_col() %>%
-    dplyr::rename(from = .data$ancestor, to = .data$cell_id) %>%
-    dplyr::select(.data$from, .data$to, .data$species,
-                  .data$sample, .data$birth_time)
+    dplyr::rename(from = ancestor, to = cell_id) %>%
+    dplyr::select(from, to, species,
+                  sample, birth_time)
 
   if (nrow(forest_data) == 0) {
     stop("The forest does not contain any node")
@@ -100,7 +100,7 @@ plot_sticks <- function(forest, labels = NULL, cls = NULL) {
     }
 
     labels <- labels %>%
-      dplyr::select(.data$cell_id, .data$label) %>%
+      dplyr::select(cell_id, label) %>%
       dplyr::add_row(cell_id = NA, label = "Truncal")
 
     forest_data <- forest_data %>%
@@ -108,18 +108,18 @@ plot_sticks <- function(forest, labels = NULL, cls = NULL) {
                      sample = NA, birth_time = 0) %>%
       dplyr::full_join(labels, by = dplyr::join_by(x$to == y$cell_id)) %>%
       dplyr::mutate(
-        label = ifelse(is.na(.data$label), "Subclonal", .data$label),
-        from = ifelse(is.na(.data$from), "WT", .data$from),
-        to = ifelse(is.na(.data$to), "WT", as.character(.data$to)),
-        sample = ifelse(is.na(.data$sample), "N/A", .data$sample),
+        label = ifelse(is.na(label), "Subclonal", label),
+        from = ifelse(is.na(from), "WT", from),
+        to = ifelse(is.na(to), "WT", as.character(to)),
+        sample = ifelse(is.na(sample), "N/A", sample),
         highlight = FALSE
       )
 
     edges <- forest_data %>% dplyr::select("from", "to", "highlight")
     graph <- tidygraph::as_tbl_graph(edges, directed = TRUE)
     graph <- graph %>% tidygraph::activate("nodes") %>%
-      dplyr::left_join(forest_data %>% dplyr::rename(name = .data$to) %>%
-                         dplyr::mutate(name = as.character(.data$name)),
+      dplyr::left_join(forest_data %>% dplyr::rename(name = to) %>%
+                         dplyr::mutate(name = as.character(name)),
                        by = "name")
     layout <- ggraph::create_layout(graph, layout = "tree",
                                     root = "WT")
@@ -129,11 +129,10 @@ plot_sticks <- function(forest, labels = NULL, cls = NULL) {
 
     if (is.null(cls)) {
       cls <- get_colors_for(forest_data %>%
-                              dplyr::arrange(dplyr::desc(.data$to)) %>%
-                              dplyr::pull(.data$label) %>% unique())
+                              dplyr::arrange(dplyr::desc(to)) %>%
+                              dplyr::pull(label) %>% unique())
       cls["Subclonal"] <- "gainsboro"
     }
-    nsamples <- forest$get_samples_info() %>% nrow()
     labels_every <- max_Y/10
     not_subclonal <- forest_data$label[forest_data$label != "Subclonal"] %>%
       unique()
@@ -147,8 +146,8 @@ plot_sticks <- function(forest, labels = NULL, cls = NULL) {
                                                               "gainsboro"))) +
 
       ggraph::geom_node_point(ggplot2::aes(
-        color = .data$label,
-        size = .data$label
+        color = label,
+        size = label
       )) +
       ggplot2::scale_color_manual(values = cls, na.translate = FALSE)  +
       ggplot2::theme_minimal() + ggplot2::theme(legend.position = "bottom") +

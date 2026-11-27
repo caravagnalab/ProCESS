@@ -58,15 +58,15 @@ get_relevant_branches <- function(forest) {
 
   if (length(sticks) > 0) {
     nodes <- forest$get_nodes() %>%
-      dplyr::select(-.data$depth, -.data$birth_time, -.data$sample)
+      dplyr::select(-depth, -birth_time, -sample)
 
     events_table <- lapply(seq_along(sticks), function(i) {
 
       first_in_stick <- nodes %>%
-        dplyr::filter(.data$cell_id == sticks[[i]][1]) %>%
+        dplyr::filter(cell_id == sticks[[i]][1]) %>%
         add_species_col()
 
-      label <- first_in_stick %>% dplyr::pull(.data$species)
+      label <- first_in_stick %>% dplyr::pull(species)
 
       data.frame(cell_id = sort(sticks[[i]][2:length(sticks[[i]])]),
                  label = label)
@@ -74,10 +74,10 @@ get_relevant_branches <- function(forest) {
 
     forest$get_nodes() %>%
       dplyr::full_join(events_table, by = "cell_id") %>%
-      dplyr::mutate(label = ifelse(is.na(.data$label),
-                                   "Subclonal", .data$label)) %>%
-      dplyr::mutate(label = ifelse(.data$cell_id == 1,
-                                   "Truncal", .data$label))
+      dplyr::mutate(label = ifelse(is.na(label),
+                                   "Subclonal", label)) %>%
+      dplyr::mutate(label = ifelse(cell_id == 1,
+                                   "Truncal", label))
 
   } else {
     NULL
