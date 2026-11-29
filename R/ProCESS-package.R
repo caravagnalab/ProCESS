@@ -16,8 +16,143 @@
 
 .pkg_env <- new.env(parent = emptyenv())
 
+.pkg_env$progress_bars <- TRUE
 .pkg_env$mutant_color_map <- NULL
 .pkg_env$epistate_shade_map <- NULL
+
+#' Check whether the progress bars are enabled
+#'
+#' @description This function checks whether the progress bars are enabled
+#'   by default.
+#' @details
+#' This function checks whether the progress bars are enabled by default.
+#' Whether it returns `TRUE`, any ProCESS's function can show a progress
+#' bar if not specified differently. If, instead, it returns `FALSE` all the
+#' functions avoid to show progress bars during the computation.
+#' @usage are_progress_bars_enabled()
+#' @return `TRUE` if and only if the progress bars are shown by default.
+#' @examples
+#' # check whether the progress bars are enabled by default
+#' are_progress_bars_enabled()
+#'
+#' # disable progress bars
+#' disable_progress_bars()
+#'
+#' # check whether the progress bars are enabled by default
+#' are_progress_bars_enabled()
+#'
+#' # enable progress bars
+#' enable_progress_bars()
+#'
+#' # check whether the progress bars are enabled by default
+#' are_progress_bars_enabled()
+#' @seealso [enable_progress_bars()], [disable_progress_bars()]
+#' @export
+are_progress_bars_enabled <- function() {
+  .pkg_env$progress_bars
+}
+
+
+#' Enable the progress bars by default
+#'
+#' @description This function enables the progress bars by default.
+#' @details
+#' This function enables the progress bars by default. Any ProCESS's
+#' function can show a progress bar if the function call does not specify
+#' differently.
+#' @usage enable_progress_bars()
+#' @return `TRUE` if and only if the progress bars are shown by default.
+#' @examples
+#' # set the seed of the random number generator
+#' set.seed(0)
+#'
+#' # build a tissue simulation
+#' sim <- TissueSimulation()
+#'
+#' # add mutant "A" and set its rates
+#' sim$add_mutant("A", c(duplication = 0.2, death = 0.01))
+#'
+#' # place a cell of species "A" in position (500,500)
+#' sim$place_cell("A", 500, 500)
+#'
+#' # check whether the progress bars are enabled by default
+#' are_progress_bars_enabled()
+#'
+#' # run the simulation until "A" accounts for less than 500 cells
+#' sim$run_up_to_size("A", 500)
+#'
+#' # disable progress bars by default
+#' disable_progress_bars()
+#'
+#' # run the simulation until "A" accounts for less than 500 cells
+#' sim$run_up_to_size("A", 500)
+#'
+#' # check whether the progress bars are enabled by default
+#' are_progress_bars_enabled()
+#'
+#' # enable back progress bars by default
+#' enable_progress_bars()
+#'
+#' # run the simulation until "A" accounts for less than 500 cells
+#' sim$run_up_to_size("A", 500)
+#'
+#' # check whether the progress bars are enabled by default
+#' are_progress_bars_enabled()
+#' @seealso [are_progress_bars_enabled()], [disable_progress_bars()]
+#' @export
+enable_progress_bars <- function() {
+  .pkg_env$progress_bars <- TRUE
+}
+
+#' Disable the progress bars by default
+#'
+#' @description This function disables the progress bars by default.
+#' @details
+#' This function disables the progress bars by default. All ProCESS's
+#' functions do not show any progress bar unless the function call does not
+#' specify differently.
+#' @usage disable_progress_bars()
+#' @examples
+#' # set the seed of the random number generator
+#' set.seed(0)
+#'
+#' # build a tissue simulation
+#' sim <- TissueSimulation()
+#'
+#' # add mutant "A" and set its rates
+#' sim$add_mutant("A", c(duplication = 0.2, death = 0.01))
+#'
+#' # place a cell of species "A" in position (500,500)
+#' sim$place_cell("A", 500, 500)
+#'
+#' # check whether the progress bars are enabled by default
+#' are_progress_bars_enabled()
+#'
+#' # run the simulation until "A" accounts for less than 500 cells
+#' sim$run_up_to_size("A", 500)
+#'
+#' # disable progress bars by default
+#' disable_progress_bars()
+#'
+#' # run the simulation until "A" accounts for less than 500 cells
+#' sim$run_up_to_size("A", 500)
+#'
+#' # check whether the progress bars are enabled by default
+#' are_progress_bars_enabled()
+#'
+#' # enable back progress bars by default
+#' enable_progress_bars()
+#'
+#' # run the simulation until "A" accounts for less than 500 cells
+#' sim$run_up_to_size("A", 500)
+#'
+#' # check whether the progress bars are enabled by default
+#' are_progress_bars_enabled()
+#' @seealso [are_progress_bars_enabled()], [enable_progress_bars()]
+#' @export
+disable_progress_bars <- function() {
+  .pkg_env$progress_bars <- FALSE
+}
 
 #' The Whole Genome Doubling constant
 #'
@@ -33,6 +168,7 @@ WGD <- NULL
 
   ns <- asNamespace(pkgname)
 
+  # define WGD
   cpp_WGD <- new(WholeGenomeDoubling)
 
   if (exists("WGD", envir = ns, inherits = FALSE)) {

@@ -110,10 +110,26 @@ class MutationEngine
 
     void add_exposure(const double &time, const Rcpp::List &exposure);
 
-    void add_mutant(const std::string &mutant_name, const Rcpp::List &passenger_rates);
+    inline void add_mutant(const std::string &mutant_name,
+                           const Rcpp::List &passenger_rates)
+    {
+        add_mutant(mutant_name, passenger_rates, !are_progress_bars_enabled());
+    }
 
     void add_mutant(const std::string &mutant_name, const Rcpp::List &passenger_rates,
-                    const Rcpp::List &drivers);
+                    const bool quiet);
+
+    inline void add_mutant(const std::string &mutant_name, const Rcpp::List &passenger_rates,
+                           const Rcpp::List &drivers)
+    {
+        add_mutant(mutant_name, passenger_rates, drivers, !are_progress_bars_enabled());
+    }
+
+    void add_mutant(const std::string &mutant_name, const Rcpp::List &passenger_rates,
+                    const SEXP third_parameter);
+
+    void add_mutant(const std::string &mutant_name, const Rcpp::List &passenger_rates,
+                    const Rcpp::List &drivers, const bool quiet);
 
     void change_rates_from(const CLONES::Time time, const std::string &mutant_name,
                            const Rcpp::List &passenger_rates);
@@ -149,31 +165,54 @@ class MutationEngine
         m_engine.infinite_sites_model = infinite_sites_model;
     }
 
-    void set_germline_subject(const std::string &germline_subject, const bool quiet);
+    void set_germline_subject(const std::string &germline_subject, const SEXP quiet);
 
     inline void set_germline_subject(const std::string &germline_subject)
     {
-        set_germline_subject(germline_subject, false);
+        set_germline_subject(germline_subject,
+                             Rcpp::wrap(!are_progress_bars_enabled()));
+    }
+
+    inline PhylogeneticForest
+    place_mutations(const SampleForest &forest, const size_t &num_of_pre_neoplastic_SNVs,
+                    const std::string &pre_neoplastic_SNV_signature_name,
+                    const size_t &num_of_pre_neoplastic_indels,
+                    const std::string &pre_neoplastic_indel_signature_name, const int seed)
+    {
+        return place_mutations(forest, num_of_pre_neoplastic_SNVs,
+                               pre_neoplastic_SNV_signature_name,
+                               num_of_pre_neoplastic_indels,
+                               pre_neoplastic_indel_signature_name, seed,
+                               !are_progress_bars_enabled());
     }
 
     PhylogeneticForest
     place_mutations(const SampleForest &forest, const size_t &num_of_pre_neoplastic_SNVs,
                     const std::string &pre_neoplastic_SNV_signature_name,
                     const size_t &num_of_pre_neoplastic_indels,
-                    const std::string &pre_neoplastic_indel_signature_name, const int seed);
+                    const std::string &pre_neoplastic_indel_signature_name, const int seed,
+                    const bool quiet);
 
     inline PhylogeneticForest
     place_mutations(const SampleForest &forest, const size_t &num_of_pre_neoplastic_SNVs,
                     const std::string &pre_neoplastic_SNV_signature_name,
                     const size_t &num_of_pre_neoplastic_indels,
                     const std::string &pre_neoplastic_indel_signature_name,
-                    const SEXP &seed)
+                    const SEXP &seed, const bool quiet)
     {
-        return place_mutations(
-            forest, num_of_pre_neoplastic_SNVs, pre_neoplastic_SNV_signature_name,
-            num_of_pre_neoplastic_indels, pre_neoplastic_indel_signature_name,
-            get_random_seed<int>(seed));
+        return place_mutations(forest, num_of_pre_neoplastic_SNVs,
+                               pre_neoplastic_SNV_signature_name,
+                               num_of_pre_neoplastic_indels,
+                               pre_neoplastic_indel_signature_name,
+                               get_random_seed<int>(seed), quiet);
     }
+
+    PhylogeneticForest
+    place_mutations(const SampleForest &forest, const size_t &num_of_pre_neoplastic_SNVs,
+                    const std::string &pre_neoplastic_SNV_signature_name,
+                    const size_t &num_of_pre_neoplastic_indels,
+                    const std::string &pre_neoplastic_indel_signature_name,
+                    const SEXP &seed_or_quiet);
 
     inline PhylogeneticForest
     place_mutations(const SampleForest &forest, const size_t &num_of_pre_neoplastic_SNVs,
@@ -181,28 +220,48 @@ class MutationEngine
                     const size_t &num_of_pre_neoplastic_indels,
                     const std::string &pre_neoplastic_indel_signature_name)
     {
-        return place_mutations(
-            forest, num_of_pre_neoplastic_SNVs, pre_neoplastic_SNV_signature_name,
-            num_of_pre_neoplastic_indels, pre_neoplastic_indel_signature_name,
-            get_random_seed<int>(R_NilValue));
+        return place_mutations(forest, num_of_pre_neoplastic_SNVs,
+                               pre_neoplastic_SNV_signature_name,
+                               num_of_pre_neoplastic_indels,
+                               pre_neoplastic_indel_signature_name,
+                               R_NilValue, !are_progress_bars_enabled());
+    }
+
+    inline PhylogeneticForest
+    place_mutations(const SampleForest &forest, const size_t &num_of_pre_neoplastic_SNVs,
+                    const std::string &pre_neoplastic_SNV_signature_name,
+                    const size_t &num_of_pre_neoplastic_indels,
+                    const std::string &pre_neoplastic_indel_signature_name,
+                    const bool quiet)
+    {
+        return place_mutations(forest, num_of_pre_neoplastic_SNVs,
+                               pre_neoplastic_SNV_signature_name,
+                               num_of_pre_neoplastic_indels,
+                               pre_neoplastic_indel_signature_name,
+                               R_NilValue, quiet);
     }
 
     inline PhylogeneticForest place_mutations(const SampleForest &forest,
                                               const size_t &num_of_pre_neoplastic_SNVs,
                                               const size_t &num_of_pre_neoplastic_indels,
-                                              const SEXP &seed)
+                                              const SEXP &seed, const bool quiet)
     {
         return place_mutations(forest, num_of_pre_neoplastic_SNVs, "SBS1",
-                               num_of_pre_neoplastic_indels, "ID1", seed);
+                               num_of_pre_neoplastic_indels, "ID1", seed, quiet);
     }
+
+    PhylogeneticForest place_mutations(const SampleForest &forest,
+                                       const size_t &num_of_pre_neoplastic_SNVs,
+                                       const size_t &num_of_pre_neoplastic_indels,
+                                       const SEXP &seed_or_quiet);
 
     inline PhylogeneticForest place_mutations(const SampleForest &forest,
                                               const size_t &num_of_pre_neoplastic_SNVs,
                                               const size_t &num_of_pre_neoplastic_indels)
     {
-        return place_mutations(forest, num_of_pre_neoplastic_SNVs, "SBS1",
-                               num_of_pre_neoplastic_indels, "ID1",
-                               get_random_seed<int>(R_NilValue));
+        return place_mutations(forest, num_of_pre_neoplastic_SNVs,
+                               num_of_pre_neoplastic_indels,
+                               R_NilValue, !are_progress_bars_enabled());
     }
 
     Rcpp::List get_SNV_signatures_dataframe() const;
@@ -222,10 +281,10 @@ class MutationEngine
         const std::string &germline_subject, const size_t &context_sampling,
         const size_t &max_motif_size, const size_t &max_repetition_storage,
         const size_t &driver_CNA_min_distance, const std::string &tumour_type,
-        const bool avoid_homozygous_losses, const bool quiet);
+        const bool avoid_homozygous_losses, const SEXP quiet_param);
 
     static Rcpp::List get_available_tumour_type(const std::string &setup_code,
-                                                const bool& quiet);
+                                                const SEXP quiet_param);
 
     inline void set_context_sampling(const size_t &context_sampling)
     {

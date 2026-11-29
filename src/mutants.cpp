@@ -1577,8 +1577,9 @@ RCPP_MODULE(Mutants)
 //' @name TissueSimulation$run_up_to_time
 //' @title Simulating cell evolution
 //' @param time The final simulation time.
-//' @param quiet An optional Boolean flag to avoid the progress bar
-//'   (default: `FALSE`).
+//' @param quiet An optional Boolean flag to enable/disable console
+//'   output. When not specified, the console is used according to
+//'   the result of `are_progress_bars_enabled()` (optional).
 //' @examples
 //' # set the seed of the random number generator
 //' set.seed(0)
@@ -1599,7 +1600,7 @@ RCPP_MODULE(Mutants)
 //'   <code>[TissueSimulation](TissueSimulation_class.md)</code>
         .method("run_up_to_time",
                 (void (TissueSimulation::*)(const CLONES::Time &,
-                                            const bool))&TissueSimulation::run_up_to_time,
+                                            const SEXP))&TissueSimulation::run_up_to_time,
                 "Simulating the system up to the specified simulation time")
         .method("run_up_to_time",
                 (void (TissueSimulation::*)(
@@ -1613,8 +1614,9 @@ RCPP_MODULE(Mutants)
 //' @param event The considered event, i.e., `growth`, `death`, or `switch`.
 //' @param species The species whose event number is considered.
 //' @param num_of_events The threshold for the event number.
-//' @param quiet An optional Boolean flag to avoid the progress bar
-//'   (default: `FALSE`).
+//' @param quiet An optional Boolean flag to enable/disable console
+//'   output. When not specified, the console is used according to
+//'   the result of `are_progress_bars_enabled()` (optional).
 //' @examples
 //' # set the seed of the random number generator
 //' set.seed(0)
@@ -1642,7 +1644,7 @@ RCPP_MODULE(Mutants)
         .method("run_up_to_event",
                 (void (TissueSimulation::*)(
                     const std::string &, const std::string &, const size_t &,
-                    const bool))&TissueSimulation::run_up_to_event,
+                    const SEXP))&TissueSimulation::run_up_to_event,
                 "Simulating the system up to the specified number of events")
         .method("run_up_to_event",
                 (void (TissueSimulation::*)(
@@ -1656,8 +1658,9 @@ RCPP_MODULE(Mutants)
 //'   cells in a species reaches a specified threshold.
 //' @param species The species whose number of cells is considered.
 //' @param num_of_cells The threshold for the cell number.
-//' @param quiet An optional Boolean flag to avoid the progress bar
-//'   (default: `FALSE`).
+//' @param quiet An optional Boolean flag to enable/disable console
+//'   output. When not specified, the console is used according to
+//'   the result of `are_progress_bars_enabled()` (optional).
 //' @examples
 //' # set the seed of the random number generator
 //' set.seed(0)
@@ -1684,7 +1687,7 @@ RCPP_MODULE(Mutants)
         .method(
             "run_up_to_size",
             (void (TissueSimulation::*)(const std::string &, const size_t &,
-                                        const bool))&TissueSimulation::run_up_to_size,
+                                        const SEXP))&TissueSimulation::run_up_to_size,
             "Simulating the system up to the specified number of cells in the species")
         .method(
             "run_up_to_size",
@@ -1698,8 +1701,9 @@ RCPP_MODULE(Mutants)
 //'    hold.
 //' @param formula The formula that will be satisfied at the end of the
 //'    simulation.
-//' @param quiet An optional Boolean flag to avoid the progress bar
-//'   (default: `FALSE`).
+//' @param quiet An optional Boolean flag to enable/disable console
+//'   output. When not specified, the console is used according to
+//'   the result of `are_progress_bars_enabled()` (optional).
 //' @examples
 //' # set the seed of the random number generator
 //' set.seed(0)
@@ -1759,7 +1763,7 @@ RCPP_MODULE(Mutants)
 //'   <code>[TissueSimulation](TissueSimulation_class.md)</code>
         .method("run_until",
                 (void (TissueSimulation::*)(const Logics::Formula &,
-                                            const bool))&TissueSimulation::run_until,
+                                            const SEXP))&TissueSimulation::run_until,
                 "Simulating the system until a formula is *not* satisfied")
         .method("run_until",
                 (void (TissueSimulation::*)(
@@ -2605,15 +2609,17 @@ RCPP_MODULE(Mutants)
 //' @usage load_sample_forest(filename, quiet)
 //' @param filename The path of the file from which the samples
 //'   forest must be loaded.
-//' @param quiet An optional Boolean flag to avoid the progress bar
-//'   (default: `FALSE`).
+//' @param quiet An optional Boolean flag to enable/disable console
+//'   output. When not specified, the console is used according to
+//'   the result of `are_progress_bars_enabled()` (optional).
 //' @return The loaded sample forest
 //' @seealso [SampleForest$save()], [load_phylogenetic_forest()]
-//'   [load_forest()]
+//'   [load_forest()], [are_progress_bars_enabled()]
     function("load_sample_forest",
              (SampleForest (*)(const std::string &,
-                                     const bool))&SampleForest::load,
-             List::create(_["filename"] = "", _["quiet"] = false),
+                                     const SEXP))&SampleForest::load,
+             List::create(_["filename"] = "",
+                          _["quiet"] = R_NilValue),
              "Load a sample forest");
 
 //' @name load_forest
@@ -2624,14 +2630,17 @@ RCPP_MODULE(Mutants)
 //' @usage load_forest(filename, quiet)
 //' @param filename The path of the file from which the forest must be
 //'   loaded.
-//' @param quiet An optional Boolean flag to avoid the progress bar
-//'   (default: `FALSE`).
+//' @param quiet An optional Boolean flag to enable/disable console
+//'   output. When not specified, the console is used according to
+//'   the result of `are_progress_bars_enabled()` (optional).
 //' @return The loaded forest
 //' @seealso [SampleForest$save()], [PhylogeneticForest$save()],
-//'   [load_sample_forest()], [load_phylogenetic_forest()]
+//'   [load_sample_forest()], [load_phylogenetic_forest()],
+//'   [are_progress_bars_enabled()]
     function("load_forest",
              (SEXP (*)(const std::string &,
-                       const bool))&ForestCore::load_forest,
-             List::create(_["filename"] = "", _["quiet"] = false),
+                       const SEXP))&ForestCore::load_forest,
+             List::create(_["filename"] = "",
+                          _["quiet"] = R_NilValue),
              "Load a forest");
 }

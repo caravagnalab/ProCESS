@@ -499,8 +499,8 @@ Rcpp::List simulate_seq(const PhylogeneticForest &forest, SEXP &sequencer,
                         const std::string &template_name_prefix,
                         const bool &missed_SID_statistics,
                         const bool &germline_statistics,
-                        const bool &wide_format, const SEXP &seed,
-                        const bool &quiet)
+                        const bool &wide_format, const SEXP seed,
+                        const SEXP quiet_param)
 {
     using namespace CLONES::Mutations::SequencingSimulations;
 
@@ -545,6 +545,8 @@ Rcpp::List simulate_seq(const PhylogeneticForest &forest, SEXP &sequencer,
     simulator.enable_SAM_writing(write_SAM);
 
     const auto chr_ids = get_relevant_chr_set(forest, chromosome_ids);
+
+    const bool quiet = is_output_disabled(quiet_param);
 
     const bool collect_missed = missed_SID_statistics || wide_format;
 
@@ -593,8 +595,8 @@ Rcpp::List simulate_normal_seq(const PhylogeneticForest &forest, SEXP &sequencer
                                const std::string &template_name_prefix,
                                const bool &missed_SID_statistics,
                                const bool &germline_statistics,
-                               const bool &wide_format, const SEXP &seed,
-                               const bool quiet)
+                               const bool &wide_format, const SEXP seed,
+                               const SEXP quiet_param)
 {
     using namespace CLONES::Mutations::SequencingSimulations;
 
@@ -617,7 +619,7 @@ Rcpp::List simulate_normal_seq(const PhylogeneticForest &forest, SEXP &sequencer
 
     ReadSimulator<> simulator;
     auto c_seed = get_random_seed<int>(seed);
-    if (insert_size_mean < 0) {
+    if (insert_size_mean == 0) {
         simulator = ReadSimulator<>(output_path, ref_genome, read_size, SAM_mode, false,
                                     template_name_prefix, c_seed);
     } else {
@@ -633,6 +635,8 @@ Rcpp::List simulate_normal_seq(const PhylogeneticForest &forest, SEXP &sequencer
     const auto empty_forest = forest.get_subforest_for({});
 
     const auto chr_ids = get_relevant_chr_set(empty_forest, chromosome_ids);
+
+    const bool quiet = is_output_disabled(quiet_param);
 
     const bool collect_missed = missed_SID_statistics || wide_format;
     auto result =

@@ -742,7 +742,7 @@ void PhylogeneticForest::set_reference_path(const std::string& reference_path)
     this->reference_path = std::filesystem::absolute(reference_path);
 }
 
-void PhylogeneticForest::save(const std::string &filename, const bool quiet) const
+void PhylogeneticForest::save(const std::string &filename, const SEXP quiet) const
 {
     CLONES::Archive::Binary::Out out_archive(filename);
 
@@ -753,7 +753,8 @@ void PhylogeneticForest::save(const std::string &filename, const bool quiet) con
 
     out_archive & germline_subject & ref_str & driver_codes & timed_exposures;
 
-    CLONES::UI::ProgressBar progress_bar(Rcpp::Rcout, quiet);
+    CLONES::UI::ProgressBar progress_bar(Rcpp::Rcout,
+                                         is_output_disabled(quiet));
 
     out_archive.save(static_cast<const CLONES::Mutations::PhylogeneticForest &>(*this),
                      progress_bar, "forest");
@@ -766,8 +767,10 @@ void PhylogeneticForest::export_NHX(const std::string &filename) const
     CLONES::Mutations::save_NHX(out, *this);
 }
 
-PhylogeneticForest PhylogeneticForest::load(const std::string &filename, const bool quiet)
+PhylogeneticForest PhylogeneticForest::load(const std::string &filename, const SEXP quiet_param)
 {
+    const bool quiet = is_output_disabled(quiet_param);
+
     if (!std::filesystem::exists(filename)) {
         Rcpp::stop("The file \"" + filename + "\" does not exist.");
     }

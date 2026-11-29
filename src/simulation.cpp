@@ -1796,16 +1796,16 @@ Rcpp::List TissueSimulation::get_just_occurred_events() const
 
 void TissueSimulation::run_up_to_time(const CLONES::Time &time)
 {
-    run_up_to_time(time, false);
+    run_up_to_time(time, Rcpp::wrap(!are_progress_bars_enabled()));
 }
 
-void TissueSimulation::run_up_to_time(const CLONES::Time &time, const bool quiet)
+void TissueSimulation::run_up_to_time(const CLONES::Time &time, const SEXP quiet)
 {
     validate_non_empty_tissue(sim_ptr->tissue());
 
     RTest<CLONES::Mutants::Evolutions::TimeTest> ending_test{time};
 
-    CLONES::UI::ProgressBar progress_bar(Rcpp::Rcout, quiet);
+    CLONES::UI::ProgressBar progress_bar(Rcpp::Rcout, is_output_disabled(quiet));
 
     sim_ptr->run(ending_test, progress_bar);
 }
@@ -1813,11 +1813,11 @@ void TissueSimulation::run_up_to_time(const CLONES::Time &time, const bool quiet
 void TissueSimulation::run_up_to_size(const std::string &species_name,
                                       const size_t &num_of_cells)
 {
-    run_up_to_size(species_name, num_of_cells, false);
+    run_up_to_size(species_name, num_of_cells, Rcpp::wrap(!are_progress_bars_enabled()));
 }
 
 void TissueSimulation::run_up_to_size(const std::string &species_name,
-                                      const size_t &num_of_cells, const bool quiet)
+                                      const size_t &num_of_cells, const SEXP quiet)
 {
     validate_non_empty_tissue(sim_ptr->tissue());
 
@@ -1826,7 +1826,8 @@ void TissueSimulation::run_up_to_size(const std::string &species_name,
     RTest<CLONES::Mutants::Evolutions::SpeciesCountTest> ending_test{species_id,
                                                                     num_of_cells};
 
-    CLONES::UI::ProgressBar progress_bar(Rcpp::Rcout, quiet);
+    CLONES::UI::ProgressBar progress_bar(Rcpp::Rcout, 
+                                         is_output_disabled(quiet));
 
     sim_ptr->run(ending_test, progress_bar);
 }
@@ -1835,12 +1836,13 @@ void TissueSimulation::run_up_to_event(const std::string &event,
                                        const std::string &species_name,
                                        const size_t &num_of_events)
 {
-    run_up_to_event(event, species_name, num_of_events, false);
+    run_up_to_event(event, species_name, num_of_events,
+                    Rcpp::wrap(!are_progress_bars_enabled()));
 }
 
 void TissueSimulation::run_up_to_event(const std::string &event,
                                        const std::string &species_name,
-                                       const size_t &num_of_events, const bool quiet)
+                                       const size_t &num_of_events, const SEXP quiet)
 {
     validate_non_empty_tissue(sim_ptr->tissue());
 
@@ -1851,23 +1853,24 @@ void TissueSimulation::run_up_to_event(const std::string &event,
     RTest<RS::EventCountTest> ending_test{get_event_id(event), species_id,
                                           num_of_events};
 
-    CLONES::UI::ProgressBar progress_bar(Rcpp::Rcout, quiet);
+    CLONES::UI::ProgressBar progress_bar(Rcpp::Rcout,
+                                         is_output_disabled(quiet));
 
     sim_ptr->run(ending_test, progress_bar);
 }
 
 void TissueSimulation::run_until(const Logics::Formula &formula)
 {
-    run_until(formula, false);
+    run_until(formula, Rcpp::wrap(!are_progress_bars_enabled()));
 }
 
-void TissueSimulation::run_until(const Logics::Formula &formula, const bool quiet)
+void TissueSimulation::run_until(const Logics::Formula &formula, const SEXP quiet)
 {
     validate_non_empty_tissue(sim_ptr->tissue());
 
     RTest<CLONES::Mutants::Evolutions::FormulaTest> ending_test{formula};
 
-    CLONES::UI::ProgressBar progress_bar(Rcpp::Rcout, quiet);
+    CLONES::UI::ProgressBar progress_bar(Rcpp::Rcout, is_output_disabled(quiet));
 
     sim_ptr->run(ending_test, progress_bar);
 }

@@ -20,7 +20,8 @@
 #include "phylogenetic_forest.hpp"
 
 
-SEXP ForestCore::load_forest(const std::string &filename, const bool quiet)
+SEXP ForestCore::load_forest(const std::string &filename,
+                             const SEXP quiet_param)
 {
     if (!std::filesystem::exists(filename)) {
         Rcpp::stop("The file \"" + filename + "\" does not exist.");
@@ -40,11 +41,11 @@ SEXP ForestCore::load_forest(const std::string &filename, const bool quiet)
     }
 
     if (file_format_description.starts_with(PhylogeneticForest::file_format_header)) {
-        return Rcpp::wrap(PhylogeneticForest::load(filename, quiet));
+        return Rcpp::wrap(PhylogeneticForest::load(filename, quiet_param));
     }
 
     if (file_format_description.starts_with(SampleForest::file_format_header)) {
-        return Rcpp::wrap(SampleForest::load(filename, quiet));
+        return Rcpp::wrap(SampleForest::load(filename, quiet_param));
     }
 
     Rcpp::stop("\"" + filename +"\" is not in a forest file produced by ProCESS.");

@@ -103,14 +103,20 @@ class SampleForest : public CLONES::Mutants::DescendantForest
 
     inline void save(const std::string &filename) const
     {
-        save(filename, false);
+        save(filename, Rcpp::wrap(!are_progress_bars_enabled()));
     }
 
-    void save(const std::string &filename, const bool quiet) const;
+    void save(const std::string &filename, const SEXP quiet) const;
 
     void export_NHX(const std::string &filename) const;
 
-    static SampleForest load(const std::string &filename, const bool quiet);
+    static SampleForest load(const std::string &filename,
+                             const SEXP quiet);
+
+    inline static SampleForest load(const std::string &filename)
+    {
+        return load(filename, Rcpp::wrap(!are_progress_bars_enabled()));
+    }
 
     void show() const;
 

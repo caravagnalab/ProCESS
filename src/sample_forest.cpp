@@ -53,14 +53,15 @@ SampleForest::get_subforest_for(const std::vector<std::string> &sample_names) co
     return forest;
 }
 
-void SampleForest::save(const std::string &filename, const bool quiet) const
+void SampleForest::save(const std::string &filename, const SEXP quiet) const
 {
     CLONES::Archive::Binary::Out out_archive(filename);
 
     CLONES::Archive::Binary::Out::write_header(out_archive, file_format_header,
                                                file_format_number);
 
-    CLONES::UI::ProgressBar progress_bar(Rcpp::Rcout, quiet);
+    CLONES::UI::ProgressBar progress_bar(Rcpp::Rcout,
+                                         is_output_disabled(quiet));
 
     out_archive.save(static_cast<const CLONES::Mutants::DescendantForest &>(*this),
                      progress_bar, "forest");
@@ -73,8 +74,11 @@ void SampleForest::export_NHX(const std::string &filename) const
     CLONES::Mutants::save_NHX(out, *this);
 }
 
-SampleForest SampleForest::load(const std::string &filename, const bool quiet)
+SampleForest SampleForest::load(const std::string &filename,
+                                const SEXP quiet_param)
 {
+    const bool quiet = is_output_disabled(quiet_param);
+    
     SampleForest forest;
 
     if (!std::filesystem::exists(filename)) {

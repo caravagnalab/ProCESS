@@ -34,6 +34,34 @@
 
 #include "utility.hpp"
 
+bool are_progress_bars_enabled()
+{
+  Rcpp::Environment ns = Rcpp::Environment::namespace_env("ProCESS");
+  Rcpp::Environment pkg_state = ns[".pkg_env"];
+  return Rcpp::as<bool>(pkg_state["progress_bars"]);
+}
+
+bool is_scalar_bool(SEXP value)
+{
+  if (TYPEOF(value) != LGLSXP || Rf_length(value) != 1) {
+    return false;
+  }
+  return LOGICAL(value)[0] != NA_LOGICAL;
+}
+
+bool is_output_disabled(const SEXP quiet)
+{
+    if (Rf_isNull(quiet)) {
+        return !are_progress_bars_enabled();
+    }
+
+    if (is_scalar_bool(quiet)) {
+        return Rcpp::as<bool>(quiet);
+    }
+
+    Rcpp::stop("The parameter `quiet` must be "
+               "either NULL or a Boolean value.");
+}
 
 bool FromSEXP::is_vowel(const char& c)
 {

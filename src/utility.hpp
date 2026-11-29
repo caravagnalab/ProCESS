@@ -33,6 +33,12 @@ std::filesystem::path get_tmp_dir_path(const std::string &base_name = "ProCESS")
 CLONES::Mutations::AlleleId get_allele_id(const SEXP allele_id,
                                           const std::string &parameter_name);
 
+bool is_scalar_bool(SEXP value);
+
+bool are_progress_bars_enabled();
+
+bool is_output_disabled(const SEXP quiet);
+
 class FromSEXP
 {
     static bool is_vowel(const char& c);

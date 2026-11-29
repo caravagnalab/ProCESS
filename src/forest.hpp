@@ -63,7 +63,7 @@
                      const)(&ClassType::get_sticks),                                \
                 "Get the forest sticks")                                            \
         .method("save",                                                             \
-                (void (ClassType::*)(const std::string &, const bool) const)        \
+                (void (ClassType::*)(const std::string &, const SEXP) const)        \
                     &ClassType::save, "Save the forest")                            \
         .method("save",                                                             \
                 (void (ClassType::*)(const std::string &) const)                    \
@@ -593,7 +593,12 @@ public:
         }
     }
 
-    static SEXP load_forest(const std::string &filename, const bool quiet);
+    static SEXP load_forest(const std::string &filename, const SEXP quiet_param);
+
+    inline static SEXP load_forest(const std::string &filename)
+    {
+        return load_forest(filename, Rcpp::wrap(!are_progress_bars_enabled()));
+    }
 };
 
 #endif // __PROCESS_FOREST__

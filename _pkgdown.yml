@@ -55,6 +55,12 @@ reference:
   - starts_with("TissueSimulation")
   - recover_simulation
   - -matches(".*_class")
+- title: "Generic functions"
+  desc:  "Generic functions"
+  contents:
+  - are_progress_bars_enabled
+  - disable_progress_bars
+  - enable_progress_bars
 - title: "Simulation logics"
   desc:  "Simulation logics"
   contents:

@@ -32,7 +32,11 @@ articles:
   - custom_engine
   - infinite_site_model
   - sample_partition
+  - node_tour
   - time_series
+- title: Graphical representations
+  contents:
+  - videos
 - title: Tests and Examples
   contents:
   - four_mutants
@@ -42,25 +46,44 @@ reference:
 - title: "Tissue simulation interface"
   desc:  "Tissue simulation classes and methods"
   contents:
-  - annotate_forest
   - bbox_sampler
-  - get_label_tour
+  - get_node_tour
   - load_sample_forest
+  - load_forest
   - starts_with("SampleForest")
   - starts_with("TissueRectangle")
   - starts_with("TissueSimulation")
+  - recover_simulation
+  - -matches(".*_class")
+- title: "Generic functions"
+  desc:  "Generic functions"
+  contents:
+  - are_progress_bars_enabled
+  - disable_progress_bars
+  - enable_progress_bars
+- title: "Simulation logics"
+  desc:  "Simulation logics"
+  contents:
+  - Expression
+  - Formula
+  - Variable
+- title: "Plotting tissue simulations"
+  desc: "Plotting tissue simulation graphical representations"
+  contents:
+  - get_species_colors
   - plot_firings
   - plot_muller
   - plot_state
   - plot_timeseries
   - plot_tissue
-  - recover_simulation
 - title: "Mutation simulation interface"
   desc:  "Mutation simulation classes and methods"
   contents:
   - Amplification
   - starts_with("CNA")
   - Deletion
+  - starts_with("GenomeFragment")
+  - starts_with("GenomeMutations")
   - get_available_tumours_in
   - get_mutation_engine_codes
   - get_relevant_branches
@@ -68,30 +91,43 @@ reference:
   - starts_with("Mutation")
   - starts_with("MutationEngine")
   - starts_with("PhylogeneticForest")
+  - SNV
+  - WGD
+  - -matches(".*_class")
+- title: "Plotting forests"
+  desc: "Plotting forest graphical representations"
+  contents:
+  - annotate_forest
   - plot_exposure_timeline
   - plot_forest
   - plot_sticks
-  - SNV
-  - WholeGenomeDoubling
 - title: "Sequencing simulation interface"
   desc:  "Sequencing simulation methods"
   contents:
   - starts_with("BasicIlluminaSequencer")
   - starts_with("ErrorlessIlluminaSequencer")
   - label_mutations
+  - simulate_seq
+  - simulate_normal_seq
+  - seq_to_long
+  - -matches(".*_class")
+- title: "Plotting sequencing results"
+  desc: "Representing sequencing results"
+  contents:
   - plot_BAF
   - plot_DR
   - plot_VAF
   - plot_VAF_histogram
   - plot_VAF_marginals
-  - starts_with("SampledCell")
-  - simulate_seq
-  - simulate_normal_seq
-  - seq_to_long
-- title: "Simulation Logics"
-  desc:  "Simulation Logics"
+- title: "Producing videos"
+  desc:  "Producing videos of tissue evolutions"
   contents:
-  - Expression
-  - Formula
-  - Variable
-
+  - build_snapshot_video
+  - get_forest_frame_gen
+  - get_tissue_forest_frame_gen
+  - get_tissue_frame_gen
+- title: "Data Structure Examples"
+  desc:  "Methods providing data structure examples"
+  contents:
+  - available_examples
+  - example

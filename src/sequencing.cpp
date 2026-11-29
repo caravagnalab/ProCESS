@@ -185,8 +185,9 @@ RCPP_MODULE(Sequencing)
 //'   for the mutation output (default: `TRUE`).
 //' @param seed The random seed for the internal random generator
 //'   (optional).
-//' @param quiet A Boolean flag to enable/disable the progress bar
-//'   (default: `FALSE`).
+//' @param quiet An optional Boolean flag to enable/disable console
+//'   output. When not specified, the console is used according to
+//'   the result of `are_progress_bars_enabled()` (optional).
 //' @return A named list of two elements: the sequencing output data
 //'   frame (name `mutations`) and the calling parameters (name
 //'   `parameters`).
@@ -227,7 +228,7 @@ RCPP_MODULE(Sequencing)
                  _["filename_prefix"] = "chr_", _["template_name_prefix"] = "r",
                  _["missed_SID_statistics"] = false, _["germline_statistics"] = false,
                  _["wide_format"] = true, _["seed"] = R_NilValue,
-                 _["quiet"] = false),
+                 _["quiet"] = R_NilValue),
              "Simulating the sequencing of the samples in a phylogenetic forest");
 
 //' @name simulate_normal_seq
@@ -271,8 +272,9 @@ RCPP_MODULE(Sequencing)
 //'   for the mutation output (default: `TRUE`).
 //' @param seed The random seed for the internal random generator
 //'   (optional).
-//' @param quiet A Boolean flag to enable/disable the progress bar
-//'   (default: `FALSE`).
+//' @param quiet An optional Boolean flag to enable/disable console
+//'   output. When not specified, the console is used according to
+//'   the result of `are_progress_bars_enabled()` (optional).
 //' @return A named list of two elements: the sequencing output data
 //'   frame (name `mutations`) and the calling parameters
 //'   (name `parameters`).
@@ -313,7 +315,7 @@ RCPP_MODULE(Sequencing)
                  _["filename_prefix"] = "chr_", _["template_name_prefix"] = "r",
                  _["missed_SID_statistics"] = false, _["germline_statistics"] = false,
                  _["wide_format"] = true, _["seed"] = R_NilValue,
-                 _["quiet"] = false),
+                 _["quiet"] = R_NilValue),
              "Simulating the sequencing of a normal sample");
 
 }

@@ -151,8 +151,9 @@ NULL
 #' @description This method saves a forest in a file.
 #' @param filename The path of the file in which the
 #'   forest must be saved.
-#' @param quiet An optional Boolean flag to avoid the progress bar
-#'   (default: FALSE).
+#' @param quiet An optional Boolean flag to enable/disable console
+#'   output. When not specified, the console is used according to
+#'   the result of `are_progress_bars_enabled()` (optional).
 #' @seealso [load_forest()], <code>[${CLASS_TYPE}]</code>
 NULL
 

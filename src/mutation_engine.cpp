@@ -605,8 +605,10 @@ MutationEngine MutationEngine::build_MutationEngine(
     const SEXP &COSMIC_account_data, const std::string &germline_subject,
     const size_t &context_sampling, const size_t &max_motif_size,
     const size_t &max_repetition_storage, const size_t &driver_CNA_min_distance,
-    const std::string &tumour_type, const bool avoid_homozygous_losses, const bool quiet)
+    const std::string &tumour_type, const bool avoid_homozygous_losses, const SEXP quiet_param)
 {
+    const bool quiet = is_output_disabled(quiet_param);
+
     auto COSMIC_account = extract_COSMIC_account(COSMIC_account_data);
 
     if (setup_code != "") {
@@ -635,8 +637,10 @@ MutationEngine MutationEngine::build_MutationEngine(
 }
 
 Rcpp::List MutationEngine::get_available_tumour_type(const std::string &setup_code,
-                                                     const bool& quiet)
+                                                     const SEXP quiet_param)
 {
+    const bool quiet = is_output_disabled(quiet_param);
+
     auto setup_cfg = supported_setups.at(setup_code);
 
     auto storage = setup_storage(setup_code, quiet);
@@ -869,11 +873,34 @@ CLONES::map<SIDSpec, std::string> get_mutation_lists(
 }
 
 void MutationEngine::add_mutant(const std::string &mutant_name,
-                                const Rcpp::List &epistate_passenger_rates)
+                                const Rcpp::List &passenger_rates, 
+                                const bool quiet)
 {
     Rcpp::List empty_list;
 
-    add_mutant(mutant_name, epistate_passenger_rates, empty_list);
+    add_mutant(mutant_name, passenger_rates, empty_list, quiet);
+}
+
+void MutationEngine::add_mutant(const std::string &mutant_name,
+                                const Rcpp::List &passenger_rates,
+                                const SEXP third_parameter)
+{
+    if (is_scalar_bool(third_parameter)) {
+        add_mutant(mutant_name, passenger_rates, Rcpp::as<bool>(third_parameter));
+
+        return;
+    }
+
+    if (TYPEOF(third_parameter) == VECSXP) { // if third_parameter is a list
+        Rcpp::List drivers = Rcpp::as<Rcpp::List>(third_parameter);
+
+        add_mutant(mutant_name, passenger_rates, drivers);
+
+        return;        
+    }
+
+    Rcpp::stop("The third parameter of \"add_mutant\" must either be the list "
+               "of drivers or a Boolean value to enable/disable progress bar.");
 }
 
 double get_non_negative(const Rcpp::List &values,
@@ -989,9 +1016,10 @@ void retrieve_missing_references(
     const std::string &mutant_name,
     const CLONES::map<CLONES::Mutations::SID, std::string> &reverse_driver_storage,
     const std::filesystem::path fasta_filename, std::list<SIDSpec> &SIDs,
-    CLONES::map<SIDSpec, std::string> &mutant_drivers)
+    CLONES::map<SIDSpec, std::string> &mutant_drivers, 
+    const bool quiet)
 {
-    CLONES::UI::ProgressBar progress_bar(Rcpp::Rcout);
+    CLONES::UI::ProgressBar progress_bar(Rcpp::Rcout, quiet);
 
     using namespace CLONES::IO::FASTA;
 
@@ -1056,7 +1084,8 @@ void retrieve_missing_references(
 
 void MutationEngine::add_mutant(const std::string &mutant_name,
                                 const Rcpp::List &passenger_rates,
-                                const Rcpp::List &drivers)
+                                const Rcpp::List &drivers, 
+                                const bool quiet)
 {
     std::list<SIDSpec> c_sids;
     std::list<CLONES::Mutations::CNA> c_cnas;
@@ -1071,7 +1100,7 @@ void MutationEngine::add_mutant(const std::string &mutant_name,
                            reverse_driver_storage, tumour_type, drivers);
 
     retrieve_missing_references(mutant_name, reverse_driver_storage,
-                                storage.get_reference_path(), c_sids, mutant_drivers);
+                                storage.get_reference_path(), c_sids, mutant_drivers, quiet);
 
     // reverse mutant drivers in driver codes
     for (const auto &[sid_spec, code] : mutant_drivers) {
@@ -1110,9 +1139,10 @@ PhylogeneticForest MutationEngine::place_mutations(
     const SampleForest &forest, const size_t &num_of_pre_neoplastic_SNVs,
     const std::string &pre_neoplastic_SNV_signature_name,
     const size_t &num_of_pre_neoplastic_indels,
-    const std::string &pre_neoplastic_indel_signature_name, const int seed)
+    const std::string &pre_neoplastic_indel_signature_name, const int seed,
+    const bool quiet)
 {
-    CLONES::UI::ProgressBar progress_bar(Rcpp::Rcout);
+    CLONES::UI::ProgressBar progress_bar(Rcpp::Rcout, quiet);
 
     progress_bar.set_message("Placing mutations");
 
@@ -1133,6 +1163,45 @@ PhylogeneticForest MutationEngine::place_mutations(
             driver_codes,
             const_m_engine.get_timed_exposures(MutationType::Type::SBS),
             const_m_engine.get_timed_exposures(MutationType::Type::INDEL)};
+}
+
+PhylogeneticForest
+MutationEngine::place_mutations(const SampleForest &forest,
+                                const size_t &num_of_pre_neoplastic_SNVs,
+                                const std::string &pre_neoplastic_SNV_signature_name,
+                                const size_t &num_of_pre_neoplastic_indels,
+                                const std::string &pre_neoplastic_indel_signature_name,
+                                const SEXP &seed_or_quiet)
+{
+    if (is_scalar_bool(seed_or_quiet)) {
+        return place_mutations(forest, num_of_pre_neoplastic_SNVs,
+                                pre_neoplastic_SNV_signature_name,
+                                num_of_pre_neoplastic_indels,
+                                pre_neoplastic_indel_signature_name,
+                                R_NilValue, Rcpp::as<bool>(seed_or_quiet));
+    }
+
+    return place_mutations(forest, num_of_pre_neoplastic_SNVs,
+                            pre_neoplastic_SNV_signature_name,
+                            num_of_pre_neoplastic_indels,
+                            pre_neoplastic_indel_signature_name,
+                            seed_or_quiet, !are_progress_bars_enabled());
+}
+
+PhylogeneticForest MutationEngine::place_mutations(const SampleForest &forest,
+                                                   const size_t &num_of_pre_neoplastic_SNVs,
+                                                   const size_t &num_of_pre_neoplastic_indels,
+                                                   const SEXP &seed_or_quiet)
+{
+    if (is_scalar_bool(seed_or_quiet)) {
+        return place_mutations(forest, num_of_pre_neoplastic_SNVs,
+                                num_of_pre_neoplastic_indels,
+                                R_NilValue, Rcpp::as<bool>(seed_or_quiet));
+    }
+
+    return place_mutations(forest, num_of_pre_neoplastic_SNVs,
+                            num_of_pre_neoplastic_indels, seed_or_quiet,
+                            !are_progress_bars_enabled());
 }
 
 Rcpp::List MutationEngine::get_SNV_signatures_dataframe() const
@@ -1448,11 +1517,11 @@ void MutationEngine::reset(const bool full, const bool quiet)
 }
 
 void MutationEngine::set_germline_subject(const std::string &germline_subject,
-                                          const bool quiet)
+                                          const SEXP quiet)
 {
     storage.get_germline_storage().get_subject(germline_subject);
 
     this->germline_subject = germline_subject;
 
-    reset(false, quiet);
+    reset(false, is_output_disabled(quiet));
 }

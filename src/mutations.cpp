@@ -557,6 +557,9 @@ RCPP_MODULE(Mutations)
 //'   does not have an epigenetic state.
 //' @param drivers The list of the driver SNVs, indels, CNAs, and the whole
 //'   genome doubling events (WGD) characterizing the mutant (optional).
+//' @param quiet An optional Boolean flag to enable/disable console
+//'   output. When not specified, the console is used according to
+//'   the result of `are_progress_bars_enabled()` (optional).
 //' @examples
 //' # create a demonstrative mutation engine
 //' m_engine <- MutationEngine(setup_code = "demo", quiet = TRUE)
@@ -600,7 +603,13 @@ RCPP_MODULE(Mutations)
                 "Add mutant")
         .method("add_mutant",
                 (void (MutationEngine::*)(const std::string &,
-                                          const Rcpp::List &,const Rcpp::List &))(
+                                          const Rcpp::List &, const SEXP))(
+                    &MutationEngine::add_mutant),
+                "Add mutant")
+        .method("add_mutant",
+                (void (MutationEngine::*)(const std::string &,
+                                          const Rcpp::List &,const Rcpp::List &,
+                                          const bool))(
                     &MutationEngine::add_mutant),
                 "Add mutant")
 
@@ -720,7 +729,13 @@ RCPP_MODULE(Mutations)
                 (PhylogeneticForest (MutationEngine::*)(
                     const SampleForest &forest, const size_t &num_of_pre_neoplastic_SNVs,
                     const size_t &num_of_pre_neoplastic_indels,
-                    const SEXP &seed))(&MutationEngine::place_mutations),
+                    const SEXP &seed_or_quiet))(&MutationEngine::place_mutations),
+                "Placing mutations on a SampleForest")
+        .method("place_mutations",
+                (PhylogeneticForest (MutationEngine::*)(
+                    const SampleForest &forest, const size_t &num_of_pre_neoplastic_SNVs,
+                    const size_t &num_of_pre_neoplastic_indels,
+                    const SEXP &seed, const bool quiet))(&MutationEngine::place_mutations),
                 "Placing mutations on a SampleForest")
         .method("place_mutations",
                 (PhylogeneticForest (MutationEngine::*)(
@@ -736,7 +751,15 @@ RCPP_MODULE(Mutations)
                     const std::string &pre_neoplastic_SNV_signature_name,
                     const size_t &num_of_pre_neoplastic_indels,
                     const std::string &pre_neoplastic_indel_signature_name,
-                    const SEXP &seed))(&MutationEngine::place_mutations),
+                    const SEXP &seed_or_quiet))(&MutationEngine::place_mutations),
+                "Placing mutations on a SampleForest")
+        .method("place_mutations",
+                (PhylogeneticForest (MutationEngine::*)(
+                    const SampleForest &forest, const size_t &num_of_pre_neoplastic_SNVs,
+                    const std::string &pre_neoplastic_SNV_signature_name,
+                    const size_t &num_of_pre_neoplastic_indels,
+                    const std::string &pre_neoplastic_indel_signature_name,
+                    const SEXP &seed, const bool quiet))(&MutationEngine::place_mutations),
                 "Placing mutations on a SampleForest")
 
 //' @name MutationEngine$get_genome_info
@@ -781,8 +804,9 @@ RCPP_MODULE(Mutations)
 //'   [MutationEngine$get_germline_subjects()].
 //' @param subject The germline subject. It must be one among those reported
 //'   by [MutationEngine$get_germline_subjects()].
-//' @param quiet An optional Boolean flag to avoid the progress bar
-//'   (default: `FALSE`).
+//' @param quiet An optional Boolean flag to enable/disable console
+//'   output. When not specified, the console is used according to
+//'   the result of `are_progress_bars_enabled()` (optional).
 //' @examples
 //' # build a mutation engine
 //' m_engine <- MutationEngine(setup_code = "demo", quiet = TRUE)
@@ -793,7 +817,7 @@ RCPP_MODULE(Mutations)
 //'   [MutationEngine$get_active_germline()],
 //'   <code>[MutationEngine](MutationEngine_class.md)</code>
         .method("set_germline_subject",
-                (void (MutationEngine::*)(const std::string&, const bool))
+                (void (MutationEngine::*)(const std::string&, const SEXP))
                 &MutationEngine::set_germline_subject)
         .method("set_germline_subject",
                 (void (MutationEngine::*)(const std::string&))
@@ -1029,8 +1053,9 @@ RCPP_MODULE(Mutations)
 //'   homozygous losses. When set to `TRUE`, passenger CNAs will be
 //'   exclusively applied to regions covered by two alleles at least.
 //'   (default: `TRUE`).
-//' @param quiet An optional Boolean flag to avoid the progress bar
-//'   (default: `FALSE`).
+//' @param quiet An optional Boolean flag to enable/disable console
+//'   output. When not specified, the console is used according to
+//'   the result of `are_progress_bars_enabled()` (optional).
 //' @seealso [get_mutation_engine_codes()] provides a list of
 //'   the supported set-up codes;
 //'   [MutationEngine$get_germline_subjects()] to get the
@@ -1135,7 +1160,7 @@ RCPP_MODULE(Mutations)
                           _["context_sampling"] = 30, _["max_motif_size"] = 50,
                           _["max_repetition_storage"] = 500000,
                           _["driver_CNA_min_distance"] = 10000, _["tumour_type"] = "",
-                          _["avoid_homozygous_losses"] = true, _["quiet"] = false),
+                          _["avoid_homozygous_losses"] = true, _["quiet"] = R_NilValue),
              "Create a MutationEngine");
 
 //' @name get_available_tumours_in
@@ -1145,8 +1170,9 @@ RCPP_MODULE(Mutations)
 //' @usage get_available_tumours_in(setup_code)
 //' @param setup_code The set-up code whose available tumour types are
 //'   requested.
-//' @param quiet A Boolean flag to enable/disable verbose messages
-//'   (default: `TRUE`)
+//' @param quiet An optional Boolean flag to enable/disable console
+//'   output. When not specified, the console is used according to
+//'   the result of `are_progress_bars_enabled()` (optional).
 //' @return A data frame reporting the types available for a set-up code.
 //' @export
 //' @examples
@@ -1155,7 +1181,7 @@ RCPP_MODULE(Mutations)
 //' @seealso <code>[MutationEngine](MutationEngine_class.md)</code>
 //'   [MutationEngine()]
     function("get_available_tumours_in", &MutationEngine::get_available_tumour_type,
-             List::create(_["setup_code"], _["quiet"] = true),
+             List::create(_["setup_code"], _["quiet"] = R_NilValue),
              "Get the set of tumour types for a set-up code.");
 
 //' @name get_mutation_engine_codes
@@ -1670,14 +1696,15 @@ RCPP_MODULE(Mutations)
 //' @usage load_phylogenetic_forest(filename, quiet)
 //' @param filename The path of the file from which the phylogenetic
 //'   forest must be loaded.
-//' @param quiet An optional Boolean flag to avoid the progress bar
-//'   (default: `FALSE`).
+//' @param quiet An optional Boolean flag to enable/disable console
+//'   output. When not specified, the console is used according to
+//'   the result of `are_progress_bars_enabled()` (optional).
 //' @return The loaded phylogenetic forest
 //' @seealso [PhylogeneticForest$save()], [load_sample_forest()]
 //'   [load_forest()]
     function("load_phylogenetic_forest",
              (PhylogeneticForest (*)(const std::string &,
-                                     const bool))&PhylogeneticForest::load,
-             List::create(_["filename"] = "", _["quiet"] = false),
+                                     const SEXP))&PhylogeneticForest::load,
+             List::create(_["filename"] = "", _["quiet"] = R_NilValue),
              "Load a phylogenetic forest");
 }

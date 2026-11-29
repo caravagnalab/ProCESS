@@ -192,19 +192,19 @@ class PhylogeneticForest : public CLONES::Mutations::PhylogeneticForest
 
     inline void save(const std::string &filename) const
     {
-        save(filename, false);
+        save(filename, Rcpp::wrap(!are_progress_bars_enabled()));
     }
 
-    void save(const std::string &filename, const bool quiet) const;
+    void save(const std::string &filename, const SEXP quiet) const;
 
     void export_NHX(const std::string &filename) const;
 
     inline static PhylogeneticForest load(const std::string &filename)
     {
-        return load(filename, false);
+        return load(filename, Rcpp::wrap(!are_progress_bars_enabled()));
     }
 
-    static PhylogeneticForest load(const std::string &filename, const bool quiet);
+    static PhylogeneticForest load(const std::string &filename, const SEXP quiet);
 
     void show() const;
 
