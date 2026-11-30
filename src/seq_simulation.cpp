@@ -336,11 +336,57 @@ get_relevant_chr_set(const PhylogeneticForest& forest, SEXP &chromosome_ids)
     }
 }
 
+std::vector<CLONES::Mutations::GenomicRegion>
+get_target_regions(const SEXP &target_regions_params)
+{
+  if (TYPEOF(target_regions_params) != VECSXP
+        || !Rf_inherits(target_regions_params, "data.frame")) {
+    std::ostringstream oss;
+    std::string actual_typename{Rf_type2char(TYPEOF(target_regions_params))};
+
+    oss << "The argument \"target_regions\" must be "
+        << "a data frame. "
+        << (FromSEXP::is_vowel(actual_typename[0]) ? "An " : "A ")
+        << actual_typename << " has been provided.";
+
+    Rcpp::stop(oss.str());
+  }
+
+  Rcpp::DataFrame df(target_regions_params);
+
+  if (!df.containsElementNamed("chr") || !df.containsElementNamed("begin")
+      || !df.containsElementNamed("end")) {
+    Rcpp::stop("The data frame \"target_regions\" must "
+               "contain `chr`, `begin`, and `end` columns.");
+  }
+
+  Rcpp::CharacterVector chr = df["chr"];
+  Rcpp::IntegerVector begin = df["begin"];
+  Rcpp::IntegerVector end = df["end"];
+
+  const size_t n = df.nrows();
+
+  using namespace CLONES::Mutations;
+
+  std::vector<GenomicRegion> target_regions;
+  target_regions.reserve(n);
+
+  for (size_t i = 0; i < n; ++i) {
+    const std::string str_id = Rcpp::as<std::string>(chr[i]);
+
+    target_regions.emplace_back(GenomicPosition::stochr(str_id),
+                                static_cast<ChrPosition>(begin[i]),
+                                static_cast<ChrPosition>(end[i]));
+  }
+
+  return target_regions;
+}
+
 template <template <class> typename QUALITY_SCORE_MODEL>
 inline CLONES::Mutations::SequencingSimulations::SampleSetStatistics
 simulate_seq(CLONES::Mutations::SequencingSimulations::ReadSimulator<> &simulator,
              const Rcpp::XPtr<BasicIlluminaSequencer> &R_seq,
-             const PhylogeneticForest& forest,
+             const PhylogeneticForest& forest, const SEXP& target_regions_df,
              const std::set<CLONES::Mutations::ChromosomeId> &chromosome_ids,
              const double& coverage, const bool& produce_normal_sample,
              const double& purity, const bool& with_pre_neoplastic,
@@ -350,19 +396,29 @@ simulate_seq(CLONES::Mutations::SequencingSimulations::ReadSimulator<> &simulato
              const int &seed, const bool quiet)
 {
     using namespace CLONES::Sequencers;
+    using namespace CLONES::Mutations;
 
     Illumina::BasicSequencer<QUALITY_SCORE_MODEL> sequencer(R_seq->get_error_rate(),
                                                             seed);
 
-    return simulator(sequencer, forest, chromosome_ids, coverage, produce_normal_sample,
-                     purity, with_pre_neoplastic, with_germline, base_name,
-                     missed_SID_statistics, germinal_statistics, progress_bar_stream,
-                     quiet);
+    if (Rf_isNull(target_regions_df)) {
+        return simulator(sequencer, forest, chromosome_ids, coverage,
+                         produce_normal_sample, purity, with_pre_neoplastic,
+                         with_germline, base_name, missed_SID_statistics,
+                         germinal_statistics, progress_bar_stream, quiet);
+    }
+
+    const auto target_regions = get_target_regions(target_regions_df);
+
+    return simulator(sequencer, forest, target_regions, chromosome_ids, coverage,
+                     produce_normal_sample, purity, with_pre_neoplastic,
+                     with_germline, base_name, missed_SID_statistics,
+                     germinal_statistics, progress_bar_stream, quiet);
 }
 
 CLONES::Mutations::SequencingSimulations::SampleSetStatistics simulate_seq(
     CLONES::Mutations::SequencingSimulations::ReadSimulator<> &simulator, SEXP &sequencer,
-    const PhylogeneticForest& forest,
+    const PhylogeneticForest& forest, const SEXP& target_regions_df,
     const std::set<CLONES::Mutations::ChromosomeId> &chromosome_ids,
     const double& coverage, const bool& produce_normal_sample,
     const double& purity, const bool& with_pre_neoplastic,
@@ -384,22 +440,33 @@ CLONES::Mutations::SequencingSimulations::SampleSetStatistics simulate_seq(
 
             if (sequencer_ptr->producing_random_scores()) {
                 return simulate_seq<QualityScoreModel>(
-                    simulator, sequencer_ptr, forest, chromosome_ids, coverage,
-                    produce_normal_sample, purity, with_pre_neoplastic, with_germline,
-                    base_name, missed_SID_statistics, germinal_statistics,
+                    simulator, sequencer_ptr, forest, target_regions_df,
+                    chromosome_ids, coverage, produce_normal_sample, purity,
+                    with_pre_neoplastic, with_germline, base_name,
+                    missed_SID_statistics, germinal_statistics,
                     progress_bar_stream, seed, quiet);
             } else {
                 return simulate_seq<ConstantQualityScoreModel>(
-                    simulator, sequencer_ptr, forest, chromosome_ids, coverage,
-                    produce_normal_sample, purity, with_pre_neoplastic, with_germline,
-                    base_name, missed_SID_statistics, germinal_statistics,
+                    simulator, sequencer_ptr, forest, target_regions_df,
+                    chromosome_ids, coverage, produce_normal_sample, purity,
+                    with_pre_neoplastic, with_germline, base_name,
+                    missed_SID_statistics, germinal_statistics,
                     progress_bar_stream, seed, quiet);
             }
         }
         if (s4obj.is("Rcpp_ErrorlessIlluminaSequencer")) {
             CLONES::Sequencers::Illumina::ErrorLessSequencer seq;
 
-            return simulator(seq, forest, chromosome_ids, coverage,
+            if (Rf_isNull(target_regions_df)) {
+                return simulator(seq, forest, chromosome_ids, coverage,
+                                 produce_normal_sample, purity, with_pre_neoplastic,
+                                 with_germline, base_name, missed_SID_statistics,
+                                 germinal_statistics, progress_bar_stream, quiet);
+            }
+
+            const auto target_regions = get_target_regions(target_regions_df);
+
+            return simulator(seq, forest, target_regions, chromosome_ids, coverage,
                              produce_normal_sample, purity, with_pre_neoplastic,
                              with_germline, base_name, missed_SID_statistics,
                              germinal_statistics, progress_bar_stream, quiet);
@@ -411,9 +478,18 @@ CLONES::Mutations::SequencingSimulations::SampleSetStatistics simulate_seq(
     {
         CLONES::Sequencers::Illumina::ErrorLessSequencer seq;
 
-        return simulator(seq, forest, chromosome_ids, coverage, produce_normal_sample,
-                         purity, with_pre_neoplastic, with_germline, base_name,
-                         missed_SID_statistics, germinal_statistics,
+        if (Rf_isNull(target_regions_df)) {
+            return simulator(seq, forest, chromosome_ids, coverage, produce_normal_sample,
+                             purity, with_pre_neoplastic, with_germline, base_name,
+                             missed_SID_statistics, germinal_statistics,
+                             progress_bar_stream, quiet);
+        }
+
+        const auto target_regions = get_target_regions(target_regions_df);
+
+        return simulator(seq, forest, target_regions, chromosome_ids, coverage,
+                         produce_normal_sample, purity, with_pre_neoplastic, with_germline,
+                         base_name, missed_SID_statistics, germinal_statistics,
                          progress_bar_stream, quiet);
     }
     default:
@@ -487,10 +563,75 @@ Rcpp::List get_sequencer_data(SEXP &sequencer)
     Rcpp::stop("Unsupported sequencer type");
 }
 
+size_t get_max_insert_size(const std::normal_distribution<double> insert_size_dist,
+                           const SEXP max_insert_size)
+{
+    if (!Rf_isNull(max_insert_size)) {
+        return FromSEXP::get_unsigned_int(max_insert_size, "max_insert_size");
+    }
+
+    return static_cast<size_t>(std::trunc(insert_size_dist.mean() + 10*insert_size_dist.stddev()));
+}
+
+CLONES::Mutations::SequencingSimulations::ReadSimulator<>
+build_read_simulator(const PhylogeneticForest &forest, SEXP &reference_genome,
+                     const size_t &read_size, const double &insert_size_mean,
+                     const double &insert_size_stddev, const SEXP max_insert_size,
+                     const std::string &output_dir, const bool &write_SAM,
+                     const bool &update_SAM_dir,
+                     const std::string &template_name_prefix,
+                     const int seed)
+{
+    using namespace CLONES::Mutations::SequencingSimulations;
+
+    const auto ref_genome = get_reference_genome(forest, reference_genome);
+
+    std::filesystem::path output_path = output_dir;
+
+    if (!write_SAM) {
+        output_path = get_tmp_dir_path(output_dir);
+    }
+
+    ReadSimulator<>::Mode SAM_mode = ReadSimulator<>::Mode::CREATE;
+
+    if (update_SAM_dir) {
+        SAM_mode = ReadSimulator<>::Mode::UPDATE;
+    }
+
+    ReadSimulator<> simulator;
+    if (insert_size_mean == 0) {
+        simulator = ReadSimulator<>(output_path, ref_genome, read_size, SAM_mode, false,
+                                    template_name_prefix, seed);
+
+        if (!Rf_isNull(max_insert_size)) {
+            Rcpp::warning("The parameter \"max_insert_size\" is used only when "
+                          "\"insert_size_mean\" is greater than 0.");
+        }
+    } else {
+        std::normal_distribution<double> insert_size_dist{insert_size_mean, 
+                                                          insert_size_stddev};
+
+        const size_t max_insert_size_value = get_max_insert_size(insert_size_dist,
+                                                                 max_insert_size);
+
+        simulator = ReadSimulator<>(output_path, ref_genome, read_size, insert_size_dist,
+                                    max_insert_size_value, SAM_mode, false,
+                                    template_name_prefix, seed);
+    }
+
+    simulator.enable_SAM_writing(write_SAM);
+
+    return simulator;
+}
+
+
+
 Rcpp::List simulate_seq(const PhylogeneticForest &forest, SEXP &sequencer,
-                        SEXP &reference_genome, SEXP &chromosome_ids,
-                        const double &coverage, const int &read_size,
+                        SEXP &reference_genome,
+                        SEXP &target_regions, SEXP &chromosome_ids,
+                        const double &coverage, const size_t &read_size,
                         const double &insert_size_mean, const double &insert_size_stddev,
+                        const SEXP max_insert_size,
                         const std::string &output_dir, const bool &write_SAM,
                         const bool &update_SAM_dir,
                         const double &purity, const bool &with_normal_sample,
@@ -504,7 +645,6 @@ Rcpp::List simulate_seq(const PhylogeneticForest &forest, SEXP &sequencer,
 {
     using namespace CLONES::Mutations::SequencingSimulations;
 
-
     if (with_normal_sample && !wide_format
             && !(pre_neoplastic_in_normal || germline_statistics)) {
         Rcpp::warning("\"with_normal_sample\"=TRUE, but neither \"pre_neoplastic_in_normal\" "
@@ -512,37 +652,13 @@ Rcpp::List simulate_seq(const PhylogeneticForest &forest, SEXP &sequencer,
                       "contain any reference to the normal sample.");
     }
 
-    const auto ref_genome = get_reference_genome(forest, reference_genome);
-
-    std::filesystem::path output_path = output_dir;
-
-    bool remove_output_path = false;
-
-    if (!write_SAM) {
-        remove_output_path = true;
-        output_path = get_tmp_dir_path(output_dir);
-    }
-
-    ReadSimulator<>::Mode SAM_mode = ReadSimulator<>::Mode::CREATE;
-
-    if (update_SAM_dir) {
-        SAM_mode = ReadSimulator<>::Mode::UPDATE;
-    }
-
-    ReadSimulator<> simulator;
     auto c_seed = get_random_seed<int>(seed);
-    if (insert_size_mean == 0) {
-        simulator = ReadSimulator<>(output_path, ref_genome, read_size, SAM_mode, false,
-                                    template_name_prefix, c_seed);
-    } else {
-        std::normal_distribution<double> insert_size_dist{insert_size_mean, 
-                                                          insert_size_stddev};
 
-        simulator = ReadSimulator<>(output_path, ref_genome, read_size, insert_size_dist,
-                                    SAM_mode, false, template_name_prefix, c_seed);
-    }
-
-    simulator.enable_SAM_writing(write_SAM);
+    auto simulator = build_read_simulator(forest, reference_genome, read_size,
+                                          insert_size_mean, insert_size_stddev,
+                                          max_insert_size, output_dir, write_SAM,
+                                          update_SAM_dir, template_name_prefix,
+                                          c_seed);
 
     const auto chr_ids = get_relevant_chr_set(forest, chromosome_ids);
 
@@ -551,23 +667,26 @@ Rcpp::List simulate_seq(const PhylogeneticForest &forest, SEXP &sequencer,
     const bool collect_missed = missed_SID_statistics || wide_format;
 
     auto result =
-        simulate_seq(simulator, sequencer, forest, chr_ids, coverage,
-                     with_normal_sample, purity, pre_neoplastic_in_normal,
-                     true, filename_prefix, collect_missed,
-                     germline_statistics, Rcpp::Rcout, c_seed, quiet);
+        simulate_seq(simulator, sequencer, forest, target_regions, chr_ids, coverage,
+                     with_normal_sample, purity, pre_neoplastic_in_normal, true,
+                     filename_prefix, collect_missed, germline_statistics, Rcpp::Rcout,
+                     c_seed, quiet);
 
-    if (remove_output_path) {
-        std::filesystem::remove_all(output_path);
+    if (!write_SAM) {
+        std::filesystem::remove_all(output_dir);
     }
 
     using namespace Rcpp;
 
     auto parameters = List::create(
         _["sequencer"] = get_sequencer_data(sequencer),
-        _["reference_genome"] = reference_genome, _["chromosomes"] = chromosome_ids,
+        _["reference_genome"] = reference_genome,
+        _["target_regions"] = target_regions,
+        _["chromosomes"] = chromosome_ids,
         _["coverage"] = coverage, _["read_size"] = read_size,
         _["insert_size_mean"] = insert_size_mean,
-        _["insert_size_stddev"] = insert_size_stddev, _["output_dir"] = output_dir,
+        _["insert_size_stddev"] = insert_size_stddev,
+        _["output_dir"] = output_dir,
         _["write_SAM"] = write_SAM, _["update_SAM"] = update_SAM_dir,
         _["purity"] = purity,
         _["with_normal_sample"] = with_normal_sample,
@@ -579,6 +698,12 @@ Rcpp::List simulate_seq(const PhylogeneticForest &forest, SEXP &sequencer,
         _["seed"] = c_seed, _["quiet"] = quiet,
         _["driver_mutations"] = forest.get_driver_mutations());
 
+    if (Rf_isNull(max_insert_size)) {
+        parameters["max_insert_size"] = R_NilValue;
+    } else {
+        parameters["max_insert_size"] = simulator.get_insert_size_distribution().get_b();
+    }
+
     return List::create(_["mutations"] =
                             (wide_format?get_wide_dataframe(result, missed_SID_statistics):
                                          get_long_dataframe(result)),
@@ -586,9 +711,11 @@ Rcpp::List simulate_seq(const PhylogeneticForest &forest, SEXP &sequencer,
 }
 
 Rcpp::List simulate_normal_seq(const PhylogeneticForest &forest, SEXP &sequencer,
-                               SEXP &reference_genome, SEXP &chromosome_ids,
-                               const double &coverage, const int &read_size,
+                               SEXP &reference_genome,
+                               SEXP &target_regions, SEXP &chromosome_ids,
+                               const double &coverage, const size_t &read_size,
                                const double &insert_size_mean, const double &insert_size_stddev,
+                               const SEXP max_insert_size,
                                const std::string &output_dir, const bool &write_SAM,
                                const bool &update_SAM_dir,
                                const std::string &filename_prefix,
@@ -600,37 +727,13 @@ Rcpp::List simulate_normal_seq(const PhylogeneticForest &forest, SEXP &sequencer
 {
     using namespace CLONES::Mutations::SequencingSimulations;
 
-    const auto ref_genome = get_reference_genome(forest, reference_genome);
-
-    std::filesystem::path output_path = output_dir;
-
-    bool remove_output_path = false;
-
-    if (!write_SAM) {
-        remove_output_path = true;
-        output_path = get_tmp_dir_path(output_dir);
-    }
-
-    ReadSimulator<>::Mode SAM_mode = ReadSimulator<>::Mode::CREATE;
-
-    if (update_SAM_dir) {
-        SAM_mode = ReadSimulator<>::Mode::UPDATE;
-    }
-
-    ReadSimulator<> simulator;
     auto c_seed = get_random_seed<int>(seed);
-    if (insert_size_mean == 0) {
-        simulator = ReadSimulator<>(output_path, ref_genome, read_size, SAM_mode, false,
-                                    template_name_prefix, c_seed);
-    } else {
-        std::normal_distribution<double> insert_size_dist{insert_size_mean, 
-                                                          insert_size_stddev};
 
-        simulator = ReadSimulator<>(output_path, ref_genome, read_size, insert_size_dist,
-                                    SAM_mode, false, template_name_prefix, c_seed);
-    }
-
-    simulator.enable_SAM_writing(write_SAM);
+    auto simulator = build_read_simulator(forest, reference_genome, read_size,
+                                          insert_size_mean, insert_size_stddev,
+                                          max_insert_size, output_dir, write_SAM,
+                                          update_SAM_dir, template_name_prefix,
+                                          c_seed);
 
     const auto empty_forest = forest.get_subforest_for({});
 
@@ -640,29 +743,39 @@ Rcpp::List simulate_normal_seq(const PhylogeneticForest &forest, SEXP &sequencer
 
     const bool collect_missed = missed_SID_statistics || wide_format;
     auto result =
-        simulate_seq(simulator, sequencer, empty_forest, chr_ids, coverage, true, 1,
-                     false, true, filename_prefix, collect_missed,
+        simulate_seq(simulator, sequencer, empty_forest, target_regions, chr_ids,
+                     coverage, true, 1, false, true, filename_prefix, collect_missed,
                      germline_statistics, Rcpp::Rcout, c_seed, quiet);
 
-    if (remove_output_path) {
-        std::filesystem::remove_all(output_path);
+    if (!write_SAM) {
+        std::filesystem::remove_all(output_dir);
     }
 
     using namespace Rcpp;
 
     auto parameters = List::create(
         _["sequencer"] = get_sequencer_data(sequencer),
-        _["reference_genome"] = reference_genome, _["chromosomes"] = chromosome_ids,
+        _["reference_genome"] = reference_genome,
+        _["target_regions"] = target_regions,
+        _["chromosomes"] = chromosome_ids,
         _["coverage"] = coverage, _["read_size"] = read_size,
         _["insert_size_mean"] = insert_size_mean,
-        _["insert_size_stddev"] = insert_size_stddev, _["output_dir"] = output_dir,
+        _["insert_size_stddev"] = insert_size_stddev,
+        _["output_dir"] = output_dir,
         _["write_SAM"] = write_SAM, _["update_SAM"] = update_SAM_dir,
         _["filename_prefix"] = filename_prefix,
         _["template_name_prefix"] = template_name_prefix,
         _["missed_SID_statistics"] = missed_SID_statistics,
         _["germline_statistics"] = germline_statistics,
         _["wide_format"] = wide_format,
-        _["seed"] = c_seed, _["quiet"] = quiet);
+        _["seed"] = c_seed, _["quiet"] = quiet,
+        _["driver_mutations"] = forest.get_driver_mutations());
+
+    if (Rf_isNull(max_insert_size)) {
+        parameters["max_insert_size"] = R_NilValue;
+    } else {
+        parameters["max_insert_size"] = simulator.get_insert_size_distribution().get_b();
+    }
 
     return List::create(_["mutations"] =
                             (wide_format?get_wide_dataframe(result, missed_SID_statistics):

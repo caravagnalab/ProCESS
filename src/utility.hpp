@@ -41,8 +41,6 @@ bool is_output_disabled(const SEXP quiet);
 
 class FromSEXP
 {
-    static bool is_vowel(const char& c);
-
     template <typename T> struct r_type_traits;
 
     template <typename T>
@@ -83,6 +81,8 @@ class FromSEXP
 
 public:
 
+    static bool is_vowel(const char& c);
+
     template<typename T>
     static T get(const SEXP& obj, const char* what, const char* expected_type_descr)
     {
@@ -121,6 +121,23 @@ public:
         }
 
         return Rcpp::as<T>(obj);
+    }
+
+    static size_t get_unsigned_int(const SEXP& obj, const char* what)
+    {
+        int64_t value =  get<int64_t>(obj, what, "non-negative integer number");
+
+        if (value < 0) {
+            std::ostringstream oss;
+            std::string actual_typename{Rf_type2char(TYPEOF(obj))};
+
+            oss << "The " << what << " must be a non-negative integer number. "
+                << value << " has been provided.";
+
+            Rcpp::stop(oss.str());
+        }
+
+        return static_cast<size_t>(value);
     }
 };
 

@@ -147,6 +147,10 @@ RCPP_MODULE(Sequencing)
 //'   (default: an `ErrorlessIlluminaSequencer`).
 //' @param reference_genome The reference genome (default: NULL to use the
 //'    mutation engine reference genome).
+//' @param target_regions Either `NULL` or a data frame reporting target
+//'   regions. The data frame columns are `chr`, `begin`, and `end`. Each
+//'   row of the data frame corresponds to a target region (default:
+//'   `NULL`, i.e., all the reference genome).
 //' @param chromosomes The chromosomes that must be considered (default:
 //'   `NULL`, i.e., all the reference chromosomes).
 //' @param coverage The sequencing coverage (default: \eqn{10}).
@@ -157,6 +161,8 @@ RCPP_MODULE(Sequencing)
 //'   (default: \eqn{0}).
 //' @param insert_size_stddev The insert size standard deviation.
 //'   (default: \eqn{100}).
+//' @param max_insert_size The maximum length of inserts (default: 
+//'    @p insert_size_mean + 10 * @p insert_size_stddev ). 
 //' @param output_dir The SAM output directory (default:
 //'   `"ProCESS_SAM"`).
 //' @param write_SAM A Boolean flag to enable/disable SAM generation
@@ -220,9 +226,11 @@ RCPP_MODULE(Sequencing)
     function("simulate_seq", &simulate_seq,
              List::create(
                  _["phylo_forest"], _["sequencer"] = R_NilValue,
-                 _["reference_genome"] = R_NilValue, _["chromosomes"] = R_NilValue,
+                 _["reference_genome"] = R_NilValue,
+                 _["target_regions"] = R_NilValue, _["chromosomes"] = R_NilValue,
                  _["coverage"] = 10, _["read_size"] = 150, _["insert_size_mean"] = 0,
-                 _["insert_size_stddev"] = 100, _["output_dir"] = "ProCESS_SAM",
+                 _["insert_size_stddev"] = 100, _["max_insert_size"] = R_NilValue,
+                 _["output_dir"] = "ProCESS_SAM",
                  _["write_SAM"] = false, _["update_SAM"] = false, _["purity"] = 1,
                  _["with_normal_sample"] = true, _["pre_neoplastic_in_normal"] = false,
                  _["filename_prefix"] = "chr_", _["template_name_prefix"] = "r",
@@ -244,6 +252,10 @@ RCPP_MODULE(Sequencing)
 //'   (default: an `ErrorlessIlluminaSequencer`).
 //' @param reference_genome The reference genome (default: NULL to use the
 //'    mutation engine reference genome).
+//' @param target_regions Either `NULL` or a data frame reporting target
+//'   regions. The data frame columns are `chr`, `begin`, and `end`. Each
+//'   row of the data frame corresponds to a target region (default:
+//'   `NULL`, i.e., all the reference genome).
 //' @param chromosomes The chromosomes that must be considered (default:
 //'   `NULL`, i.e., all the reference chromosomes).
 //' @param coverage The sequencing coverage (default: \eqn{10}).
@@ -252,7 +264,9 @@ RCPP_MODULE(Sequencing)
 //'   sequencing and any value greater than 0 for pair read sequencing
 //'   (default: \eqn{0}).
 //' @param insert_size_stddev The insert size standard deviation.
-//'   (default: \eqn{10}).
+//'   (default: \eqn{100}).
+//' @param max_insert_size The maximum length of inserts (default: 
+//'    @p insert_size_mean + 10 * @p insert_size_stddev ).
 //' @param output_dir The SAM output directory (default:
 //'   `"ProCESS_normal_SAM"`).
 //' @param write_SAM A Boolean flag to enable/disable SAM generation
@@ -308,9 +322,11 @@ RCPP_MODULE(Sequencing)
     function("simulate_normal_seq", &simulate_normal_seq,
              List::create(
                  _["phylo_forest"], _["sequencer"] = R_NilValue,
-                 _["reference_genome"] = R_NilValue, _["chromosomes"] = R_NilValue,
+                 _["reference_genome"] = R_NilValue,
+                 _["target_regions"] = R_NilValue, _["chromosomes"] = R_NilValue,
                  _["coverage"] = 10, _["read_size"] = 150, _["insert_size_mean"] = 0,
-                 _["insert_size_stddev"] = 10, _["output_dir"] = "ProCESS_normal_SAM",
+                 _["insert_size_stddev"] = 100, _["max_insert_size"] = R_NilValue,
+                 _["output_dir"] = "ProCESS_normal_SAM",
                  _["write_SAM"] = true, _["update_SAM"] = false,
                  _["filename_prefix"] = "chr_", _["template_name_prefix"] = "r",
                  _["missed_SID_statistics"] = false, _["germline_statistics"] = false,

@@ -285,9 +285,29 @@ the parameter `chromosomes`.
 
 ```{r, eval=FALSE}
 # let us simulate a 2.5x sequencing of the chromosomes 22 and
-# X of the four sample
+# X of the four samples
 seq_results <- simulate_seq(phylo_forest, chromosomes = c("22", "X"),
                             coverage = 2.5, write_SAM = TRUE)
+```
+
+### Targeting Regions
+
+Users can simulate the sequencing of target regions by using the
+parameter `target_regions`. This optional parameter accepts a data
+frame having the columns `chr`, `begin`, and `end`
+and whose rows represent the regions targeted by the sequencing.
+
+```{r, eval=FALSE}
+
+# define target regions
+target_regions <-  data.frame(chr = c("22", "22"),
+                              begin = c(20000000, 30000000),
+                              end = c(21000000, 31000000))
+
+# let us simulate a 2.5x sequencing of the target regions
+# of the collected samples
+seq_results <- simulate_seq(phylo_forest, target_regions = target_regions,
+                            coverage = 2.5)
 ```
 
 ### Updating the SAM Output Directory

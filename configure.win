@@ -16,7 +16,7 @@ download_CLONES() {
 
         git clone https://github.com/albertocasagrande/CLONES.git
 
-        (cd CLONES; git checkout fcfd4aa && rm -rf .git )
+        (cd CLONES; git checkout ae593d1 && rm -rf .git )
     fi
 }
 
