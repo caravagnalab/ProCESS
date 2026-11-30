@@ -102,3 +102,244 @@ test_that("simulate_seq() rejects invalid purity", {
 
   expect_error(simulate_seq(forest, purity = 1.5))
 })
+
+# ---------------------------------------------------------------------------
+# `max_insert_size`
+# ---------------------------------------------------------------------------
+
+test_that("simulate_seq() accepts a valid max_insert_size", {
+  disable_progress_bars()
+
+  forest <- example("PhylogeneticForest")
+
+  res <- simulate_seq(forest, coverage = 1, seed = 1,
+                      insert_size_mean = 300, insert_size_stddev = 30,
+                      max_insert_size = 400, with_normal_sample = FALSE)
+  expect_equal(res$parameters$max_insert_size, 400)
+
+  # integer values are accepted too
+  res <- simulate_seq(forest, coverage = 1, seed = 1,
+                      insert_size_mean = 300, insert_size_stddev = 30,
+                      max_insert_size = 400L, with_normal_sample = FALSE)
+  expect_equal(res$parameters$max_insert_size, 400)
+
+  # by default, no maximum is reported
+  res <- simulate_seq(forest, coverage = 1, seed = 1,
+                      insert_size_mean = 300, insert_size_stddev = 30,
+                      with_normal_sample = FALSE)
+  expect_null(res$parameters$max_insert_size)
+})
+
+test_that("simulate_seq() rejects invalid max_insert_size values", {
+  disable_progress_bars()
+
+  forest <- example("PhylogeneticForest")
+
+  invalid <- list(-1, -400L, 1.5, "400", TRUE)
+  for (value in invalid) {
+    expect_error(simulate_seq(forest, coverage = 1, seed = 1,
+                              insert_size_mean = 300,
+                              insert_size_stddev = 30,
+                              max_insert_size = value,
+                              with_normal_sample = FALSE),
+                 "max_insert_size must be a non-negative integer")
+  }
+})
+
+test_that("max_insert_size is ignored, with a warning, for single reads", {
+  disable_progress_bars()
+
+  forest <- example("PhylogeneticForest")
+
+  expect_warning(simulate_seq(forest, coverage = 1, seed = 1,
+                              max_insert_size = 400,
+                              with_normal_sample = FALSE),
+                 "max_insert_size")
+})
+
+test_that("simulate_normal_seq() validates max_insert_size", {
+  disable_progress_bars()
+
+  forest <- example("PhylogeneticForest")
+
+  res <- simulate_normal_seq(forest, coverage = 1, seed = 1,
+                             insert_size_mean = 300,
+                             insert_size_stddev = 30,
+                             max_insert_size = 400, write_SAM = FALSE)
+  expect_equal(res$parameters$max_insert_size, 400)
+
+  for (value in list(-1, 1.5, "400")) {
+    expect_error(simulate_normal_seq(forest, coverage = 1, seed = 1,
+                                     insert_size_mean = 300,
+                                     insert_size_stddev = 30,
+                                     max_insert_size = value,
+                                     write_SAM = FALSE),
+                 "max_insert_size must be a non-negative integer")
+  }
+
+  expect_warning(simulate_normal_seq(forest, coverage = 1, seed = 1,
+                                     max_insert_size = 400,
+                                     write_SAM = FALSE),
+                 "max_insert_size")
+})
+
+# ---------------------------------------------------------------------------
+# `target_regions`
+# ---------------------------------------------------------------------------
+
+example_target_regions <- function() {
+  data.frame(chr = c("22", "22"),
+             begin = c(20000000, 30000000),
+             end = c(21000000, 31000000))
+}
+
+# TRUE for each (chr, pos) that lies in one of the regions
+in_target_regions <- function(chr, pos, regions) {
+  vapply(seq_along(pos), function(i) {
+    any(regions$chr == chr[i] & regions$begin <= pos[i]
+        & pos[i] <= regions$end)
+  }, logical(1))
+}
+
+test_that("simulate_seq() only reports mutations in the target regions", {
+  disable_progress_bars()
+
+  forest <- example("PhylogeneticForest")
+  regions <- example_target_regions()
+
+  # single-read sequencing
+  res <- simulate_seq(forest, coverage = 2, seed = 1,
+                      target_regions = regions,
+                      with_normal_sample = FALSE, wide_format = FALSE)
+  muts <- res$mutations
+  expect_gt(nrow(muts), 0)
+  expect_true(all(muts$DP > 0))
+  expect_true(all(in_target_regions(muts$chr, muts$from, regions)))
+
+  # paired-read sequencing
+  res <- simulate_seq(forest, coverage = 2, seed = 1,
+                      insert_size_mean = 300, insert_size_stddev = 30,
+                      max_insert_size = 400, target_regions = regions,
+                      with_normal_sample = FALSE, wide_format = FALSE)
+  muts <- res$mutations
+  expect_gt(nrow(muts), 0)
+  expect_true(all(in_target_regions(muts$chr, muts$from, regions)))
+})
+
+test_that("target regions cover fewer mutations than the whole genome", {
+  disable_progress_bars()
+
+  forest <- example("PhylogeneticForest")
+
+  whole <- simulate_seq(forest, coverage = 2, seed = 1,
+                        with_normal_sample = FALSE, wide_format = FALSE)
+  target <- simulate_seq(forest, coverage = 2, seed = 1,
+                         target_regions = example_target_regions(),
+                         with_normal_sample = FALSE, wide_format = FALSE)
+
+  expect_lt(nrow(target$mutations), nrow(whole$mutations))
+})
+
+test_that("simulate_seq() with target regions is reproducible", {
+  disable_progress_bars()
+
+  forest <- example("PhylogeneticForest")
+  regions <- example_target_regions()
+
+  res1 <- simulate_seq(forest, coverage = 2, seed = 7,
+                       target_regions = regions,
+                       with_normal_sample = FALSE)
+  res2 <- simulate_seq(forest, coverage = 2, seed = 7,
+                       target_regions = regions,
+                       with_normal_sample = FALSE)
+
+  expect_identical(res1$mutations, res2$mutations)
+})
+
+test_that("simulate_seq() rejects malformed target regions", {
+  disable_progress_bars()
+
+  forest <- example("PhylogeneticForest")
+
+  # not a data frame
+  expect_error(simulate_seq(forest, coverage = 1,
+                            target_regions = list(chr = "22", begin = 1,
+                                                  end = 1000),
+                            with_normal_sample = FALSE),
+               "must be a data frame")
+  expect_error(simulate_seq(forest, coverage = 1,
+                            target_regions = c(1, 1000),
+                            with_normal_sample = FALSE),
+               "must be a data frame")
+
+  # missing columns
+  expect_error(simulate_seq(forest, coverage = 1,
+                            target_regions = data.frame(chr = "22",
+                                                        from = 1,
+                                                        to = 1000),
+                            with_normal_sample = FALSE),
+               "`chr`, `begin`, and `end` columns")
+  expect_error(simulate_seq(forest, coverage = 1,
+                            target_regions = data.frame(begin = 1,
+                                                        end = 1000),
+                            with_normal_sample = FALSE),
+               "`chr`, `begin`, and `end` columns")
+})
+
+test_that("simulate_normal_seq() honours the target regions", {
+  disable_progress_bars()
+
+  forest <- example("PhylogeneticForest")
+  regions <- example_target_regions()
+
+  res <- simulate_normal_seq(forest, coverage = 2, seed = 1,
+                             target_regions = regions, write_SAM = FALSE)
+  muts <- res$mutations
+  covered <- muts[muts$normal.sample.DP > 0, ]
+  expect_true(all(in_target_regions(covered$chr, covered$from, regions)))
+
+  expect_error(simulate_normal_seq(forest, coverage = 1,
+                                   target_regions = "22:1-1000",
+                                   write_SAM = FALSE),
+               "must be a data frame")
+  expect_error(simulate_normal_seq(forest, coverage = 1,
+                                   target_regions = data.frame(chr = "22"),
+                                   write_SAM = FALSE),
+               "`chr`, `begin`, and `end` columns")
+})
+
+test_that("target_regions and chromosomes can be used together", {
+  disable_progress_bars()
+
+  forest <- example("PhylogeneticForest")
+  regions <- example_target_regions()
+
+  # the example reference only contains chromosome 22
+  res <- simulate_seq(forest, coverage = 2, seed = 1,
+                      target_regions = regions, chromosomes = "22",
+                      with_normal_sample = FALSE, wide_format = FALSE)
+  muts <- res$mutations
+  expect_gt(nrow(muts), 0)
+  expect_true(all(muts$chr == "22"))
+  expect_true(all(in_target_regions(muts$chr, muts$from, regions)))
+
+  # selecting all the reference chromosomes is the same as selecting none
+  all_chr <- simulate_seq(forest, coverage = 2, seed = 1,
+                          target_regions = regions,
+                          with_normal_sample = FALSE, wide_format = FALSE)
+  expect_identical(muts, all_chr$mutations)
+
+  # target regions out of the selected chromosomes produce no read
+  res <- simulate_seq(forest, coverage = 2, seed = 1,
+                      target_regions = regions, chromosomes = "1",
+                      with_normal_sample = FALSE, wide_format = FALSE)
+  expect_equal(nrow(res$mutations), 0)
+
+  # target regions on chromosomes missing from the reference are ignored
+  extended <- rbind(data.frame(chr = "1", begin = 1000000, end = 2000000),
+                    regions)
+  res <- simulate_seq(forest, coverage = 2, seed = 1,
+                      target_regions = extended, chromosomes = "22",
+                      with_normal_sample = FALSE, wide_format = FALSE)
+  expect_identical(res$mutations, muts)
+})
