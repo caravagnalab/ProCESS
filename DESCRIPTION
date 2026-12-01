@@ -7,10 +7,11 @@ Authors@R: c(
     person("Alberto", "Casagrande", email = "alberto.casagrande@uniud.it", role = c("aut", "cre")),
     person("Giulio", "Caravagna", role = c("aut")))
 Maintainer: Alberto Casagrande <alberto.casagrande@uniud.it>
-Description: ProCESS is an R wrapper for CLONES and provides
-        additional plotting functions. It supports spacial
-        evolution of different mutants, different epigenetic
-        mutant states, timed-triggered driver mutations.
+Description: ProCESS simulates tumour evolution in space through an R interface
+    to the CLONES simulator. It models the growth of distinct mutant
+    populations, epigenetic state changes and driver mutations introduced at
+    specified times. Users can sample the simulated tissue, generate sequencing
+    data and visualise the resulting spatial and clonal patterns.
 URL: https://caravagnalab.github.io/ProCESS
 License: GPL-3 + file LICENSE
 LinkingTo: Rcpp
