@@ -7,8 +7,12 @@
 .*.swp
 RcppExports.*
 inst/doc
+inst/extdata/*.fasta
 vignettes/*.html
 vignettes/*.R
+R/forest_doc.R
+R/forest_node_doc.R
+R/node_tour_doc.R
 nobuild
 docs
 nobuild

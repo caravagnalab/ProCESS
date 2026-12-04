@@ -72,6 +72,11 @@ seq_results$parameters
 seq_results$mutations %>% head()
 ```
 
+The admissible values for the parameter `coverage` are upper-bounded
+by the amount of DNA in each sample divided by the mean insert size.
+ProCESS can exceed this limit by simulating PCR amplification (see
+below).
+
 The function `simulate_seq()` returns a named list of two elements:
 a data frame whose rows represent the mutations observed in the
 simulated reads (name "`mutations`") and the
@@ -304,11 +309,27 @@ target_regions <-  data.frame(chr = c("22", "22"),
                               begin = c(20000000, 30000000),
                               end = c(21000000, 31000000))
 
-# let us simulate a 2.5x sequencing of the target regions
+# let us simulate a 50x coverage sequencing of the target regions
 # of the collected samples
 seq_results <- simulate_seq(phylo_forest, target_regions = target_regions,
-                            coverage = 2.5)
+                            coverage = 50)
 ```
+
+### PCR Amplification
+
+Insert fragments can be amplified using PCR before sequencing. PCR amplification
+is associated to the `simulate_seq()`/`simulate_normal_seq()`'s parameters
+`PCR_cycles`, `PCR_efficiency`, and `PCR_error_rate`. 
+
+```{r, eval=FALSE}
+
+# let us simulate a 50x coverage sequencing of the target regions
+# of the collected samples after 5 cycles of PCR
+seq_results <- simulate_seq(phylo_forest, target_regions = target_regions,
+                            coverage = 5, PCR_cycles = 5,
+                            PCR_efficiency = 0.95, PCR_error_rate = 1e-4)
+```
+
 
 ### Updating the SAM Output Directory
 

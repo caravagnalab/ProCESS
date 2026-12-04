@@ -577,6 +577,8 @@ CLONES::Mutations::SequencingSimulations::ReadSimulator<>
 build_read_simulator(const PhylogeneticForest &forest, SEXP &reference_genome,
                      const size_t &read_size, const double &insert_size_mean,
                      const double &insert_size_stddev, const SEXP max_insert_size,
+                     const SEXP PCR_cycles, const SEXP PCR_efficiency,
+                     const SEXP PCR_error_rate,
                      const std::string &output_dir, const bool &write_SAM,
                      const bool &update_SAM_dir,
                      const std::string &template_name_prefix,
@@ -598,10 +600,27 @@ build_read_simulator(const PhylogeneticForest &forest, SEXP &reference_genome,
         SAM_mode = ReadSimulator<>::Mode::UPDATE;
     }
 
+    const size_t C_PCR_cycles = FromSEXP::get_unsigned_int(PCR_cycles,
+                                                           "parameter \"PCR_cycles\"");
+    const double C_PCR_efficiency = FromSEXP::get<double>(PCR_efficiency,
+                                                          "parameter \"PCR_efficiency\"",
+                                                          "value in [0,1]");
+    if (C_PCR_efficiency<0 || C_PCR_efficiency>1) {
+        Rcpp::stop("The parameter \"PCR_efficiency\" must be a value in [0,1].");
+    }
+    
+    const double C_PCR_error_rate = FromSEXP::get<double>(PCR_error_rate,
+                                                          "parameter \"PCR_error_rate\"",
+                                                          "value in [0,1)");
+    if (C_PCR_error_rate<0 || C_PCR_error_rate>=1) {
+        Rcpp::stop("The parameter \"PCR_error_rate\" must be a value in [0,1).");
+    }
+
     ReadSimulator<> simulator;
     if (insert_size_mean == 0) {
-        simulator = ReadSimulator<>(output_path, ref_genome, read_size, SAM_mode, false,
-                                    template_name_prefix, seed);
+        simulator = ReadSimulator<>(output_path, ref_genome, read_size, 
+                                    C_PCR_cycles, C_PCR_efficiency, C_PCR_error_rate,
+                                    SAM_mode, false, template_name_prefix, seed);
 
         if (!Rf_isNull(max_insert_size)) {
             Rcpp::warning("The parameter \"max_insert_size\" is used only when "
@@ -615,8 +634,9 @@ build_read_simulator(const PhylogeneticForest &forest, SEXP &reference_genome,
                                                                  max_insert_size);
 
         simulator = ReadSimulator<>(output_path, ref_genome, read_size, insert_size_dist,
-                                    max_insert_size_value, SAM_mode, false,
-                                    template_name_prefix, seed);
+                                    max_insert_size_value, C_PCR_cycles, C_PCR_efficiency,
+                                    C_PCR_error_rate, SAM_mode, false, template_name_prefix,
+                                    seed);
     }
 
     simulator.enable_SAM_writing(write_SAM);
@@ -632,6 +652,8 @@ Rcpp::List simulate_seq(const PhylogeneticForest &forest, SEXP &sequencer,
                         const double &coverage, const size_t &read_size,
                         const double &insert_size_mean, const double &insert_size_stddev,
                         const SEXP max_insert_size,
+                        const SEXP PCR_cycles, const SEXP PCR_efficiency,
+                        const SEXP PCR_error_rate,
                         const std::string &output_dir, const bool &write_SAM,
                         const bool &update_SAM_dir,
                         const double &purity, const bool &with_normal_sample,
@@ -656,7 +678,9 @@ Rcpp::List simulate_seq(const PhylogeneticForest &forest, SEXP &sequencer,
 
     auto simulator = build_read_simulator(forest, reference_genome, read_size,
                                           insert_size_mean, insert_size_stddev,
-                                          max_insert_size, output_dir, write_SAM,
+                                          max_insert_size, PCR_cycles, 
+                                          PCR_efficiency, PCR_error_rate,
+                                          output_dir, write_SAM,
                                           update_SAM_dir, template_name_prefix,
                                           c_seed);
 
@@ -686,6 +710,10 @@ Rcpp::List simulate_seq(const PhylogeneticForest &forest, SEXP &sequencer,
         _["coverage"] = coverage, _["read_size"] = read_size,
         _["insert_size_mean"] = insert_size_mean,
         _["insert_size_stddev"] = insert_size_stddev,
+        _["max_insert_size"] = max_insert_size,
+        _["PCR_cycles"] = PCR_cycles,
+        _["PCR_efficiency"] = PCR_efficiency,
+        _["PCR_error_rate"] = PCR_error_rate,
         _["output_dir"] = output_dir,
         _["write_SAM"] = write_SAM, _["update_SAM"] = update_SAM_dir,
         _["purity"] = purity,
@@ -697,12 +725,6 @@ Rcpp::List simulate_seq(const PhylogeneticForest &forest, SEXP &sequencer,
         _["wide_format"] = wide_format,
         _["seed"] = c_seed, _["quiet"] = quiet,
         _["driver_mutations"] = forest.get_driver_mutations());
-
-    if (Rf_isNull(max_insert_size)) {
-        parameters["max_insert_size"] = R_NilValue;
-    } else {
-        parameters["max_insert_size"] = simulator.get_insert_size_distribution().get_b();
-    }
 
     return List::create(_["mutations"] =
                             (wide_format?get_wide_dataframe(result, missed_SID_statistics):
@@ -716,6 +738,8 @@ Rcpp::List simulate_normal_seq(const PhylogeneticForest &forest, SEXP &sequencer
                                const double &coverage, const size_t &read_size,
                                const double &insert_size_mean, const double &insert_size_stddev,
                                const SEXP max_insert_size,
+                               const SEXP PCR_cycles, const SEXP PCR_efficiency,
+                               const SEXP PCR_error_rate,
                                const std::string &output_dir, const bool &write_SAM,
                                const bool &update_SAM_dir,
                                const std::string &filename_prefix,
@@ -731,7 +755,9 @@ Rcpp::List simulate_normal_seq(const PhylogeneticForest &forest, SEXP &sequencer
 
     auto simulator = build_read_simulator(forest, reference_genome, read_size,
                                           insert_size_mean, insert_size_stddev,
-                                          max_insert_size, output_dir, write_SAM,
+                                          max_insert_size, PCR_cycles, 
+                                          PCR_efficiency, PCR_error_rate,
+                                          output_dir, write_SAM,
                                           update_SAM_dir, template_name_prefix,
                                           c_seed);
 
@@ -761,6 +787,10 @@ Rcpp::List simulate_normal_seq(const PhylogeneticForest &forest, SEXP &sequencer
         _["coverage"] = coverage, _["read_size"] = read_size,
         _["insert_size_mean"] = insert_size_mean,
         _["insert_size_stddev"] = insert_size_stddev,
+        _["max_insert_size"] = max_insert_size,
+        _["PCR_cycles"] = PCR_cycles,
+        _["PCR_efficiency"] = PCR_efficiency,
+        _["PCR_error_rate"] = PCR_error_rate,
         _["output_dir"] = output_dir,
         _["write_SAM"] = write_SAM, _["update_SAM"] = update_SAM_dir,
         _["filename_prefix"] = filename_prefix,
@@ -770,12 +800,6 @@ Rcpp::List simulate_normal_seq(const PhylogeneticForest &forest, SEXP &sequencer
         _["wide_format"] = wide_format,
         _["seed"] = c_seed, _["quiet"] = quiet,
         _["driver_mutations"] = forest.get_driver_mutations());
-
-    if (Rf_isNull(max_insert_size)) {
-        parameters["max_insert_size"] = R_NilValue;
-    } else {
-        parameters["max_insert_size"] = simulator.get_insert_size_distribution().get_b();
-    }
 
     return List::create(_["mutations"] =
                             (wide_format?get_wide_dataframe(result, missed_SID_statistics):

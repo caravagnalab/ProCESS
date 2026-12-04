@@ -162,7 +162,12 @@ RCPP_MODULE(Sequencing)
 //' @param insert_size_stddev The insert size standard deviation.
 //'   (default: \eqn{100}).
 //' @param max_insert_size The maximum length of inserts (default: 
-//'    @p insert_size_mean + 10 * @p insert_size_stddev ). 
+//'    @p insert_size_mean + 10 * @p insert_size_stddev ).
+//' @param PCR_cycles The number of PCR cycles that amplify the insert
+//'    fragment.
+//' @param PCR_efficiency The efficiency of the PCR amplification, i.e.,
+//'    the probability of fragment duplication per cycle.
+//' @param PCR_error_rate The error rate in PCR duplicated fragments.
 //' @param output_dir The SAM output directory (default:
 //'   `"ProCESS_SAM"`).
 //' @param write_SAM A Boolean flag to enable/disable SAM generation
@@ -230,7 +235,8 @@ RCPP_MODULE(Sequencing)
                  _["target_regions"] = R_NilValue, _["chromosomes"] = R_NilValue,
                  _["coverage"] = 10, _["read_size"] = 150, _["insert_size_mean"] = 0,
                  _["insert_size_stddev"] = 100, _["max_insert_size"] = R_NilValue,
-                 _["output_dir"] = "ProCESS_SAM",
+                 _["PCR_cycles"] = 0, _["PCR_efficiency"] = 1.0,
+                 _["PCR_error_rate"] = 0.0, _["output_dir"] = "ProCESS_SAM",
                  _["write_SAM"] = false, _["update_SAM"] = false, _["purity"] = 1,
                  _["with_normal_sample"] = true, _["pre_neoplastic_in_normal"] = false,
                  _["filename_prefix"] = "chr_", _["template_name_prefix"] = "r",
@@ -267,6 +273,11 @@ RCPP_MODULE(Sequencing)
 //'   (default: \eqn{100}).
 //' @param max_insert_size The maximum length of inserts (default: 
 //'    @p insert_size_mean + 10 * @p insert_size_stddev ).
+//' @param PCR_cycles The number of PCR cycles that amplify the insert
+//'    fragment.
+//' @param PCR_efficiency The efficiency of the PCR amplification, i.e.,
+//'    the probability of fragment duplication per cycle.
+//' @param PCR_error_rate The error rate in PCR duplicated fragments.
 //' @param output_dir The SAM output directory (default:
 //'   `"ProCESS_normal_SAM"`).
 //' @param write_SAM A Boolean flag to enable/disable SAM generation
@@ -326,7 +337,8 @@ RCPP_MODULE(Sequencing)
                  _["target_regions"] = R_NilValue, _["chromosomes"] = R_NilValue,
                  _["coverage"] = 10, _["read_size"] = 150, _["insert_size_mean"] = 0,
                  _["insert_size_stddev"] = 100, _["max_insert_size"] = R_NilValue,
-                 _["output_dir"] = "ProCESS_normal_SAM",
+                 _["PCR_cycles"] = 0, _["PCR_efficiency"] = 1.0,
+                 _["PCR_error_rate"] = 0.0, _["output_dir"] = "ProCESS_normal_SAM",
                  _["write_SAM"] = true, _["update_SAM"] = false,
                  _["filename_prefix"] = "chr_", _["template_name_prefix"] = "r",
                  _["missed_SID_statistics"] = false, _["germline_statistics"] = false,
