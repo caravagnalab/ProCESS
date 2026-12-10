@@ -329,11 +329,13 @@ test_that("target_regions and chromosomes can be used together", {
                           with_normal_sample = FALSE, wide_format = FALSE)
   expect_identical(muts, all_chr$mutations)
 
-  # target regions out of the selected chromosomes produce no read
-  res <- simulate_seq(forest, coverage = 2, seed = 1,
-                      target_regions = regions, chromosomes = "1",
-                      with_normal_sample = FALSE, wide_format = FALSE)
-  expect_equal(nrow(res$mutations), 0)
+  # target regions out of the selected chromosomes provide no DNA to
+  # reach the requested coverage
+  expect_error(simulate_seq(forest, coverage = 2, seed = 1,
+                            target_regions = regions, chromosomes = "1",
+                            with_normal_sample = FALSE,
+                            wide_format = FALSE),
+               "maximum coverage .* without PCR amplification is 0")
 
   # target regions on chromosomes missing from the reference are ignored
   extended <- rbind(data.frame(chr = "1", begin = 1000000, end = 2000000),
@@ -342,4 +344,136 @@ test_that("target_regions and chromosomes can be used together", {
                       target_regions = extended, chromosomes = "22",
                       with_normal_sample = FALSE, wide_format = FALSE)
   expect_identical(res$mutations, muts)
+})
+
+# ---------------------------------------------------------------------------
+# `PCR_cycles`, `PCR_efficiency`, and `PCR_error_rate`
+# ---------------------------------------------------------------------------
+
+test_that("simulate_seq() reports the PCR parameters", {
+  disable_progress_bars()
+
+  forest <- example("PhylogeneticForest")
+
+  # defaults: no PCR amplification
+  res <- simulate_seq(forest, coverage = 1, seed = 1,
+                      with_normal_sample = FALSE)
+  expect_equal(res$parameters$PCR_cycles, 0)
+  expect_equal(res$parameters$PCR_efficiency, 1)
+  expect_equal(res$parameters$PCR_error_rate, 0)
+
+  # integer values are accepted for the number of cycles
+  res <- simulate_seq(forest, coverage = 1, seed = 1,
+                      PCR_cycles = 1L, PCR_efficiency = 0.5,
+                      PCR_error_rate = 1e-3, with_normal_sample = FALSE)
+  expect_equal(res$parameters$PCR_cycles, 1)
+  expect_equal(res$parameters$PCR_efficiency, 0.5)
+  expect_equal(res$parameters$PCR_error_rate, 1e-3)
+})
+
+test_that("PCR amplification multiplies the sequencing depth", {
+  disable_progress_bars()
+
+  forest <- example("PhylogeneticForest")
+
+  seq_depth <- function(...) {
+    res <- simulate_seq(forest, coverage = 2, seed = 1,
+                        with_normal_sample = FALSE, wide_format = FALSE,
+                        ...)
+    mean(res$mutations$DP)
+  }
+
+  no_PCR <- seq_depth()
+
+  # with full efficiency, each cycle doubles the reads of every template
+  ratio <- seq_depth(PCR_cycles = 2) / no_PCR
+  expect_gt(ratio, 3.5)
+  expect_lt(ratio, 4.5)
+
+  # with null efficiency, no fragment is ever duplicated
+  ratio <- seq_depth(PCR_cycles = 2, PCR_efficiency = 0) / no_PCR
+  expect_gt(ratio, 0.8)
+  expect_lt(ratio, 1.2)
+})
+
+test_that("PCR errors alter the reads of the amplified fragments", {
+  disable_progress_bars()
+
+  forest <- example("PhylogeneticForest")
+
+  amplify <- function(error_rate) {
+    simulate_seq(forest, coverage = 2, seed = 1, PCR_cycles = 2,
+                 PCR_error_rate = error_rate,
+                 with_normal_sample = FALSE, wide_format = FALSE)$mutations
+  }
+
+  exact <- amplify(0)
+  noisy <- amplify(0.1)
+
+  expect_true(all(noisy$NV <= noisy$DP))
+  expect_lt(mean(noisy$VAF, na.rm = TRUE), mean(exact$VAF, na.rm = TRUE))
+})
+
+test_that("simulate_seq() with PCR is reproducible", {
+  disable_progress_bars()
+
+  forest <- example("PhylogeneticForest")
+
+  res1 <- simulate_seq(forest, coverage = 1, seed = 7, PCR_cycles = 2,
+                       PCR_efficiency = 0.7, PCR_error_rate = 1e-3,
+                       with_normal_sample = FALSE)
+  res2 <- simulate_seq(forest, coverage = 1, seed = 7, PCR_cycles = 2,
+                       PCR_efficiency = 0.7, PCR_error_rate = 1e-3,
+                       with_normal_sample = FALSE)
+
+  expect_identical(res1$mutations, res2$mutations)
+})
+
+test_that("simulate_seq() rejects invalid PCR parameters", {
+  disable_progress_bars()
+
+  forest <- example("PhylogeneticForest")
+
+  try_PCR <- function(...) {
+    simulate_seq(forest, coverage = 1, seed = 1,
+                 with_normal_sample = FALSE, ...)
+  }
+
+  for (value in list(-1, -2L, 1.5, "2", TRUE)) {
+    expect_error(try_PCR(PCR_cycles = value),
+                 "PCR_cycles\" must be a non-negative integer")
+  }
+
+  for (value in list(-0.1, 1.1, "0.5", TRUE)) {
+    expect_error(try_PCR(PCR_efficiency = value),
+                 "PCR_efficiency\" must be a value in \\[0,1\\]")
+  }
+
+  for (value in list(-0.1, 1, 1.5, "0.1", TRUE)) {
+    expect_error(try_PCR(PCR_error_rate = value),
+                 "PCR_error_rate\" must be a value in \\[0,1\\)")
+  }
+})
+
+test_that("simulate_normal_seq() supports PCR amplification", {
+  disable_progress_bars()
+
+  forest <- example("PhylogeneticForest")
+
+  res <- simulate_normal_seq(forest, coverage = 1, seed = 1,
+                             PCR_cycles = 1, PCR_efficiency = 0.5,
+                             PCR_error_rate = 1e-3, write_SAM = FALSE)
+  expect_equal(res$parameters$PCR_cycles, 1)
+  expect_equal(res$parameters$PCR_efficiency, 0.5)
+  expect_equal(res$parameters$PCR_error_rate, 1e-3)
+
+  expect_error(simulate_normal_seq(forest, coverage = 1, PCR_cycles = -1,
+                                   write_SAM = FALSE),
+               "PCR_cycles\" must be a non-negative integer")
+  expect_error(simulate_normal_seq(forest, coverage = 1,
+                                   PCR_efficiency = 2, write_SAM = FALSE),
+               "PCR_efficiency\" must be a value in \\[0,1\\]")
+  expect_error(simulate_normal_seq(forest, coverage = 1,
+                                   PCR_error_rate = 1, write_SAM = FALSE),
+               "PCR_error_rate\" must be a value in \\[0,1\\)")
 })
