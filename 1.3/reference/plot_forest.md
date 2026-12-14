@@ -37,10 +37,10 @@ plot_forest(
 
   A function whose input is the data frame returned by
   `SampleForest$get_cells()` or `PhylogeneticForest$get_cells()` and
-  returns a real vector whose values are in the interval \\\[0,1\]\\ and
-  whose length is the number of rows in the input data frame. Each value
-  in the output is used as alpha level of the corresponding cell. When
-  the parameter is set to `NULL`, all nodes have alpha level `1`
+  returns a real vector whose values are in the interval \\(\[0,1\]\\)
+  and whose length is the number of rows in the input data frame. Each
+  value in the output is used as alpha level of the corresponding cell.
+  When the parameter is set to `NULL`, all nodes have alpha level `1`
   (default: `NULL`).
 
 - shape_label_function:
@@ -91,7 +91,7 @@ alpha_f <- function(nodes) {
 
   T <- max(nodes$birth_time)
   nodes %>%
-    mutate(alpha = (T-.data$birth_time)/T) %>%
+    mutate(alpha = (T-birth_time)/T) %>%
     pull(alpha)
 }
 

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ProCESS</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.15</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,6 +64,12 @@ does not have an epigenetic state.</p></dd>
 <dd><p>The list of the driver SNVs, indels, CNAs, and the whole
 genome doubling events (WGD) characterizing the mutant (optional).</p></dd>
 
+
+<dt id="arg-quiet">quiet<a class="anchor" aria-label="anchor" href="#arg-quiet"></a></dt>
+<dd><p>An optional Boolean flag to enable/disable console
+output. When not specified, the console is used according to
+the result of <code><a href="are_progress_bars_enabled.html">are_progress_bars_enabled()</a></code> (optional).</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -103,19 +109,19 @@ respecting the specification order.</p>
 <span class="r-in"><span><span class="va">m_engine</span><span class="op">$</span><span class="fu">add_mutant</span><span class="op">(</span><span class="st">"A"</span>, passenger_rates <span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>SNV <span class="op">=</span> <span class="fl">1e-9</span>, indel <span class="op">=</span> <span class="fl">1e-10</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                    drivers <span class="op">=</span> <span class="va">d_mutations</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 
- [█---------------------------------------] 0% [00m:00s] Retrieving "A" SIDs                                                                  
+ [█---------------------------------------] 0% [00m:00s] Retrieving "A" SIDs                                
 
- [█---------------------------------------] 0% [00m:00s] Found 22                                                                             
+ [█---------------------------------------] 0% [00m:00s] Found 22                                           
 
- [█---------------------------------------] 0% [00m:00s] Reading 22                                                                           
+ [█---------------------------------------] 0% [00m:00s] Reading 22                                         
 
- [█████████████---------------------------] 32% [00m:01s] Reading 22                                                                          
+ [█████████████---------------------------] 30% [00m:01s] Reading 22                                        
 
- [██████████████████████████--------------] 64% [00m:02s] Reading 22                                                                          
+ [█████████████████████████---------------] 61% [00m:02s] Reading 22                                        
 
- [███████████████████████████████████████-] 97% [00m:03s] Reading 22                                                                          
+ [██████████████████████████████████████--] 93% [00m:03s] Reading 22                                        
 
- [████████████████████████████████████████] 100% [00m:03s] "A"'s SIDs validated                                                               
+ [████████████████████████████████████████] 100% [00m:03s] "A"'s SIDs validated                             
 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">m_engine</span></span></span>
@@ -149,9 +155,9 @@ respecting the specification order.</p>
 <span class="r-in"><span>                              <span class="st">"E2"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>SNV <span class="op">=</span> <span class="fl">3e-8</span>, CNA <span class="op">=</span> <span class="fl">1e-11</span><span class="op">)</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                    drivers <span class="op">=</span> <span class="va">d_mutations</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 
- [█---------------------------------------] 0% [00m:00s] Retrieving "B" SIDs                                                                  
+ [█---------------------------------------] 0% [00m:00s] Retrieving "B" SIDs                                
 
- [████████████████████████████████████████] 100% [00m:00s] "B"'s SIDs validated                                                               
+ [████████████████████████████████████████] 100% [00m:00s] "B"'s SIDs validated                             
 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">m_engine</span></span></span>
@@ -198,7 +204,7 @@ respecting the specification order.</p>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.0.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer></div>

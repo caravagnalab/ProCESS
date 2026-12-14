@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ProCESS</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.15</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -164,7 +164,7 @@ object and the property <code>node</code> has type <code><a href="../reference/S
 <span><span class="co">#&gt;   # of leaves: 5425</span></span>
 <span><span class="co">#&gt;   samples: {"S_1_1", "S_1_2", "S_2_1", "S_2_2"}</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;   # of emerged SNVs and indels: 16731</span></span>
+<span><span class="co">#&gt;   # of emerged SNVs and indels: 16777</span></span>
 <span><span class="co">#&gt;   # of emerged CNAs: 37</span></span>
 <span></span>
 <span><span class="co"># build a tour over `phylo_forest` nodes</span></span>
@@ -368,13 +368,13 @@ the method <code><a href="../reference/GenomeMutations-cash-get_mutations.html">
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># get the first mutations in the genome</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">genome</span><span class="op">$</span><span class="fu">get_mutations</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   chr     from allele ref alt cause         nature</span></span>
-<span><span class="co">#&gt; 1  22 16133982      0   T   A  SBS1 pre-neoplastic</span></span>
-<span><span class="co">#&gt; 2  22 16270440      0   T   A  SBS1 pre-neoplastic</span></span>
-<span><span class="co">#&gt; 3  22 16277531      0   C  CT   ID1 pre-neoplastic</span></span>
-<span><span class="co">#&gt; 4  22 16391790      0   A   C  SBS1 pre-neoplastic</span></span>
-<span><span class="co">#&gt; 5  22 16440524      0   T   C  SBS1 pre-neoplastic</span></span>
-<span><span class="co">#&gt; 6  22 16507752      0   A   T  SBS1 pre-neoplastic</span></span></code></pre></div>
+<span><span class="co">#&gt;   chr     from allele   ref alt cause         nature</span></span>
+<span><span class="co">#&gt; 1  22 16133982      0     T   A  SBS1 pre-neoplastic</span></span>
+<span><span class="co">#&gt; 2  22 16241400      0     C CCT   ID1 pre-neoplastic</span></span>
+<span><span class="co">#&gt; 3  22 16270440      0     T   A  SBS1 pre-neoplastic</span></span>
+<span><span class="co">#&gt; 4  22 16288313      0 TACGC   T   ID1 pre-neoplastic</span></span>
+<span><span class="co">#&gt; 5  22 16291989      0   AGT   A   ID1 pre-neoplastic</span></span>
+<span><span class="co">#&gt; 6  22 16391790      0     A   C  SBS1 pre-neoplastic</span></span></code></pre></div>
 <p>Users can also extract a fragment of the cell genome. For instance,
 the following snippet generates a <code><a href="../reference/GenomeFragment.html">GenomeFragment</a></code> object
 representing the fragment beginning at position 16085655, chromosome 22,
@@ -440,7 +440,7 @@ Alignment/Map Format and SAMtools.”</span> <em>Bioinformatics</em> 25
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.0.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer>

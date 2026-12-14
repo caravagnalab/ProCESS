@@ -11,7 +11,10 @@ This method sets the germline subject.
 
 - quiet:
 
-  An optional Boolean flag to avoid the progress bar (default: `FALSE`).
+  An optional Boolean flag to enable/disable console output. When not
+  specified, the console is used according to the result of
+  [`are_progress_bars_enabled()`](https://caravagnalab.github.io/ProCESS/1.3/reference/are_progress_bars_enabled.md)
+  (optional).
 
 ## Details
 
@@ -33,7 +36,7 @@ m_engine <- MutationEngine(setup_code = "demo", quiet = TRUE)
 # set the active germline subject data frame
 m_engine$set_germline_subject("NA18941")
 #> 
- [█---------------------------------------] 0% [00m:00s] Loading germline                                                                     
+ [█---------------------------------------] 0% [00m:00s] Loading germline                                   
 
- [████████████████████████████████████████] 100% [00m:00s] Germline loaded                                                                    
+ [████████████████████████████████████████] 100% [00m:00s] Germline loaded                                  
 ```

@@ -15,7 +15,10 @@ species reaches a specified threshold.
 
 - quiet:
 
-  An optional Boolean flag to avoid the progress bar (default: `FALSE`).
+  An optional Boolean flag to enable/disable console output. When not
+  specified, the console is used according to the result of
+  [`are_progress_bars_enabled()`](https://caravagnalab.github.io/ProCESS/1.3/reference/are_progress_bars_enabled.md)
+  (optional).
 
 ## See also
 
@@ -45,7 +48,7 @@ sim$place_cell("A[E1]", 500, 500)
 # contemporary cells
 sim$run_up_to_size(species = "A[E2]", num_of_cells = 100)
 #> 
- [████████████████████████████████████████] 100% [00m:00s] Saving snapshot                                                                    
+ [████████████████████████████████████████] 100% [00m:00s] Saving snapshot                                  
 
 
 sim$get_counts()

@@ -10,7 +10,10 @@ Simulating cell evolution
 
 - quiet:
 
-  An optional Boolean flag to avoid the progress bar (default: `FALSE`).
+  An optional Boolean flag to enable/disable console output. When not
+  specified, the console is used according to the result of
+  [`are_progress_bars_enabled()`](https://caravagnalab.github.io/ProCESS/1.3/reference/are_progress_bars_enabled.md)
+  (optional).
 
 ## See also
 
@@ -37,5 +40,5 @@ sim$place_cell("A", 500, 500)
 # simulate the tissue up to simulate timed 40
 sim$run_up_to_time(40)
 #> 
- [████████████████████████████████████████] 100% [00m:00s] Saving snapshot                                                                    
+ [████████████████████████████████████████] 100% [00m:00s] Saving snapshot                                  
 ```

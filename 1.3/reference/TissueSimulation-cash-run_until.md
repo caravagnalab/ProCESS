@@ -10,7 +10,10 @@ This method simulates cell evolution until a formula does not hold.
 
 - quiet:
 
-  An optional Boolean flag to avoid the progress bar (default: `FALSE`).
+  An optional Boolean flag to enable/disable console output. When not
+  specified, the console is used according to the result of
+  [`are_progress_bars_enabled()`](https://caravagnalab.github.io/ProCESS/1.3/reference/are_progress_bars_enabled.md)
+  (optional).
 
 ## See also
 
@@ -75,11 +78,11 @@ c5
 # run the simulation while c5 does not hold
 sim$run_until(c5)
 #> 
- [████████████████████████████████████████] 100% [00m:00s] Saving snapshot                                                                    
+ [████████████████████████████████████████] 100% [00m:00s] Saving snapshot                                  
 
 
 sim
-#> ──  ProCESS   D   S   M  ProCESS_20260826-222739 ─────────────────────────────────────────────────────────────────── ▣  [1000x1000]  ⏱ 40.1 ──
+#> ──  ProCESS   D   S   M  ProCESS_20261214-212425 ───────────────────────────────── ▣  [1000x1000]  ⏱ 40.1 ──
 #> 
 #> ── Species: 2, with epigenetics 
 #>    

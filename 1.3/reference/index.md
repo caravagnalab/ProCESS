@@ -4,18 +4,16 @@
 
 Tissue simulation classes and methods
 
-- [`annotate_forest()`](https://caravagnalab.github.io/ProCESS/1.3/reference/annotate_forest.md)
-  : Annotate a plot of cell divisions
 - [`bbox_sampler()`](https://caravagnalab.github.io/ProCESS/1.3/reference/bbox_sampler.md)
   : Bounding box sampler
-- [`get_species_colors()`](https://caravagnalab.github.io/ProCESS/1.3/reference/get_species_colors.md)
-  : Get species color maps
 - [`get_node_tour()`](https://caravagnalab.github.io/ProCESS/1.3/reference/get_node_tour.md)
   : Labelling forest nodes
 - [`load_sample_forest()`](https://caravagnalab.github.io/ProCESS/1.3/reference/load_sample_forest.md)
   : Loading sample forests
 - [`load_forest()`](https://caravagnalab.github.io/ProCESS/1.3/reference/load_forest.md)
   : Loading forests
+- [`SampleForest$export_NHX`](https://caravagnalab.github.io/ProCESS/1.3/reference/SampleForest-cash-export_NHX.md)
+  : Export NHX representation
 - [`SampleForest$get_coalescent_cells`](https://caravagnalab.github.io/ProCESS/1.3/reference/SampleForest-cash-get_coalescent_cells.md)
   : Retrieving the most recent common ancestors
 - [`SampleForest$get_node`](https://caravagnalab.github.io/ProCESS/1.3/reference/SampleForest-cash-get_node.md)
@@ -162,6 +160,37 @@ Tissue simulation classes and methods
   : Building a simulation status variable
 - [`TissueSimulation()`](https://caravagnalab.github.io/ProCESS/1.3/reference/TissueSimulation.md)
   : Building a new simulation
+- [`recover_simulation()`](https://caravagnalab.github.io/ProCESS/1.3/reference/recover_simulation.md)
+  : Loading a simulation
+
+## Generic functions
+
+Generic functions
+
+- [`are_progress_bars_enabled()`](https://caravagnalab.github.io/ProCESS/1.3/reference/are_progress_bars_enabled.md)
+  : Check whether the progress bars are enabled
+- [`disable_progress_bars()`](https://caravagnalab.github.io/ProCESS/1.3/reference/disable_progress_bars.md)
+  : Disable the progress bars by default
+- [`enable_progress_bars()`](https://caravagnalab.github.io/ProCESS/1.3/reference/enable_progress_bars.md)
+  : Enable the progress bars by default
+
+## Simulation logics
+
+Simulation logics
+
+- [`Expression`](https://caravagnalab.github.io/ProCESS/1.3/reference/Expression.md)
+  : Represent an expression of value and variable
+- [`Formula`](https://caravagnalab.github.io/ProCESS/1.3/reference/Formula.md)
+  : First-order simulation state formulas
+- [`Variable`](https://caravagnalab.github.io/ProCESS/1.3/reference/Variable.md)
+  : Represent a simulation quantity
+
+## Plotting tissue simulations
+
+Plotting tissue simulation graphical representations
+
+- [`get_species_colors()`](https://caravagnalab.github.io/ProCESS/1.3/reference/get_species_colors.md)
+  : Get species color maps
 - [`plot_firings()`](https://caravagnalab.github.io/ProCESS/1.3/reference/plot_firings.md)
   : Plot the number of stochastic events in the simulation
 - [`plot_muller()`](https://caravagnalab.github.io/ProCESS/1.3/reference/plot_muller.md)
@@ -172,8 +201,6 @@ Tissue simulation classes and methods
   : Plot the number of cells along a simulation
 - [`plot_tissue()`](https://caravagnalab.github.io/ProCESS/1.3/reference/plot_tissue.md)
   : Plot a tissue
-- [`recover_simulation()`](https://caravagnalab.github.io/ProCESS/1.3/reference/recover_simulation.md)
-  : Loading a simulation
 
 ## Mutation simulation interface
 
@@ -271,6 +298,8 @@ Mutation simulation classes and methods
   : Setting the germline subject
 - [`MutationEngine()`](https://caravagnalab.github.io/ProCESS/1.3/reference/MutationEngine.md)
   : Creating a mutation engine
+- [`PhylogeneticForest$export_NHX`](https://caravagnalab.github.io/ProCESS/1.3/reference/PhylogeneticForest-cash-export_NHX.md)
+  : Export NHX representation
 - [`PhylogeneticForest$get_absolute_chromosome_positions`](https://caravagnalab.github.io/ProCESS/1.3/reference/PhylogeneticForest-cash-get_absolute_chromosome_positions.md)
   : Getting the absolute chromosome positions
 - [`PhylogeneticForest$get_bulk_allelic_fragmentation`](https://caravagnalab.github.io/ProCESS/1.3/reference/PhylogeneticForest-cash-get_bulk_allelic_fragmentation.md)
@@ -359,16 +388,23 @@ Mutation simulation classes and methods
   : Moving to the next node in the tour
 - [`PhylogeneticForestNodeTour`](https://caravagnalab.github.io/ProCESS/1.3/reference/PhylogeneticForestNodeTour.md)
   : An iterator class over phylogenetic forest nodes
+- [`SNV()`](https://caravagnalab.github.io/ProCESS/1.3/reference/SNV.md)
+  : Creating an SNV
+- [`WGD`](https://caravagnalab.github.io/ProCESS/1.3/reference/WGD.md) :
+  The Whole Genome Doubling constant
+
+## Plotting forests
+
+Plotting forest graphical representations
+
+- [`annotate_forest()`](https://caravagnalab.github.io/ProCESS/1.3/reference/annotate_forest.md)
+  : Annotate a plot of cell divisions
 - [`plot_exposure_timeline()`](https://caravagnalab.github.io/ProCESS/1.3/reference/plot_exposure_timeline.md)
   : Plot the signature exposure timeline of a phylogenetic forest
 - [`plot_forest()`](https://caravagnalab.github.io/ProCESS/1.3/reference/plot_forest.md)
   : Plot a sample forest
 - [`plot_sticks()`](https://caravagnalab.github.io/ProCESS/1.3/reference/plot_sticks.md)
   : Annotate a plot of cell divisions
-- [`SNV()`](https://caravagnalab.github.io/ProCESS/1.3/reference/SNV.md)
-  : Creating an SNV
-- [`WGD`](https://caravagnalab.github.io/ProCESS/1.3/reference/WGD.md) :
-  The Whole Genome Doubling constant
 
 ## Sequencing simulation interface
 
@@ -384,6 +420,17 @@ Sequencing simulation methods
   : An error-free Illumina sequencer class
 - [`label_mutations()`](https://caravagnalab.github.io/ProCESS/1.3/reference/label_mutations.md)
   : Label mutations using phylogenetic forest data
+- [`simulate_seq()`](https://caravagnalab.github.io/ProCESS/1.3/reference/simulate_seq.md)
+  : Simulating the sequencing of sampled cells
+- [`simulate_normal_seq()`](https://caravagnalab.github.io/ProCESS/1.3/reference/simulate_normal_seq.md)
+  : Simulating wild-type sequencing
+- [`seq_to_long()`](https://caravagnalab.github.io/ProCESS/1.3/reference/seq_to_long.md)
+  : Convert sequencing results from wide to long format
+
+## Plotting sequencing results
+
+Representing sequencing results
+
 - [`plot_BAF()`](https://caravagnalab.github.io/ProCESS/1.3/reference/plot_BAF.md)
   : Plot the genome-wide B-Allele Frequency (BAF)
 - [`plot_DR()`](https://caravagnalab.github.io/ProCESS/1.3/reference/plot_DR.md)
@@ -394,34 +441,8 @@ Sequencing simulation methods
   : Plot a Variant Allele Frequency (VAF) histogram
 - [`plot_VAF_marginals()`](https://caravagnalab.github.io/ProCESS/1.3/reference/plot_VAF_marginals.md)
   : Plot Marginals of Variant Allele Frequency (VAF)
-- [`simulate_seq()`](https://caravagnalab.github.io/ProCESS/1.3/reference/simulate_seq.md)
-  : Simulating the sequencing of sampled cells
-- [`simulate_normal_seq()`](https://caravagnalab.github.io/ProCESS/1.3/reference/simulate_normal_seq.md)
-  : Simulating wild-type sequencing
-- [`seq_to_long()`](https://caravagnalab.github.io/ProCESS/1.3/reference/seq_to_long.md)
-  : Convert sequencing results from wide to long format
 
-## Simulation Logics
-
-Simulation Logics
-
-- [`Expression`](https://caravagnalab.github.io/ProCESS/1.3/reference/Expression.md)
-  : Represent an expression of value and variable
-- [`Formula`](https://caravagnalab.github.io/ProCESS/1.3/reference/Formula.md)
-  : First-order simulation state formulas
-- [`Variable`](https://caravagnalab.github.io/ProCESS/1.3/reference/Variable.md)
-  : Represent a simulation quantity
-
-## Data Structure Examples
-
-Methods providing data structure examples
-
-- [`available_examples()`](https://caravagnalab.github.io/ProCESS/1.3/reference/available_examples.md)
-  : Get the available data structure examples
-- [`example()`](https://caravagnalab.github.io/ProCESS/1.3/reference/example.md)
-  : Get examples
-
-## Video
+## Producing videos
 
 Producing videos of tissue evolutions
 
@@ -434,3 +455,12 @@ Producing videos of tissue evolutions
   forest
 - [`get_tissue_frame_gen()`](https://caravagnalab.github.io/ProCESS/1.3/reference/get_tissue_frame_gen.md)
   : Building a frame generator representing the tissue configuration
+
+## Data Structure Examples
+
+Methods providing data structure examples
+
+- [`available_examples()`](https://caravagnalab.github.io/ProCESS/1.3/reference/available_examples.md)
+  : Get the available data structure examples
+- [`example()`](https://caravagnalab.github.io/ProCESS/1.3/reference/example.md)
+  : Get examples

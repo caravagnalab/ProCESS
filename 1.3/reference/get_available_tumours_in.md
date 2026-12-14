@@ -16,7 +16,10 @@ get_available_tumours_in(setup_code)
 
 - quiet:
 
-  A Boolean flag to enable/disable verbose messages (default: `TRUE`)
+  An optional Boolean flag to enable/disable console output. When not
+  specified, the console is used according to the result of
+  [`are_progress_bars_enabled()`](https://caravagnalab.github.io/ProCESS/1.3/reference/are_progress_bars_enabled.md)
+  (optional).
 
 ## Value
 
@@ -32,6 +35,21 @@ A data frame reporting the types available for a set-up code.
 ``` r
 # get the types available for the "demo" set-up code
 get_available_tumours_in("demo")
+#> Downloading reference genome...
+#> Reference genome downloaded
+#> Decompressing reference genome...done
+#> Downloading signature files...
+#> Signature file downloaded
+#> Downloading driver mutation file...
+#> Driver mutation file downloaded
+#> Decompressing driver mutation file...done
+#> Downloading passenger CNAs file...
+#> Passenger CNAs file downloaded
+#> Decompressing passenger CNAs file...done
+#> Downloading germline...
+#> Germline downloaded
+#> Decompressing mutations...
+#> done
 #>           type
 #> 1          ACC
 #> 2          AML

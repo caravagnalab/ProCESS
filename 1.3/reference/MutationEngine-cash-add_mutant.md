@@ -19,6 +19,13 @@ This method adds a mutant specification to the mutation engine.
   The list of the driver SNVs, indels, CNAs, and the whole genome
   doubling events (WGD) characterizing the mutant (optional).
 
+- quiet:
+
+  An optional Boolean flag to enable/disable console output. When not
+  specified, the console is used according to the result of
+  [`are_progress_bars_enabled()`](https://caravagnalab.github.io/ProCESS/1.3/reference/are_progress_bars_enabled.md)
+  (optional).
+
 ## Details
 
 The users must use it to specify the name and the genomic
@@ -56,19 +63,19 @@ d_mutations <- list("DGCR8 P26L",
 m_engine$add_mutant("A", passenger_rates =c(SNV = 1e-9, indel = 1e-10),
                     drivers = d_mutations)
 #> 
- [█---------------------------------------] 0% [00m:00s] Retrieving "A" SIDs                                                                  
+ [█---------------------------------------] 0% [00m:00s] Retrieving "A" SIDs                                
 
- [█---------------------------------------] 0% [00m:00s] Found 22                                                                             
+ [█---------------------------------------] 0% [00m:00s] Found 22                                           
 
- [█---------------------------------------] 0% [00m:00s] Reading 22                                                                           
+ [█---------------------------------------] 0% [00m:00s] Reading 22                                         
 
- [█████████████---------------------------] 32% [00m:01s] Reading 22                                                                          
+ [█████████████---------------------------] 30% [00m:01s] Reading 22                                        
 
- [██████████████████████████--------------] 64% [00m:02s] Reading 22                                                                          
+ [█████████████████████████---------------] 61% [00m:02s] Reading 22                                        
 
- [███████████████████████████████████████-] 97% [00m:03s] Reading 22                                                                          
+ [██████████████████████████████████████--] 93% [00m:03s] Reading 22                                        
 
- [████████████████████████████████████████] 100% [00m:03s] "A"'s SIDs validated                                                               
+ [████████████████████████████████████████] 100% [00m:03s] "A"'s SIDs validated                             
 
 
 m_engine
@@ -102,9 +109,9 @@ m_engine$add_mutant("B", list("E1" = c(SNV = 1e-9, indel = 1e-10),
                               "E2" = c(SNV = 3e-8, CNA = 1e-11)),
                     drivers = d_mutations)
 #> 
- [█---------------------------------------] 0% [00m:00s] Retrieving "B" SIDs                                                                  
+ [█---------------------------------------] 0% [00m:00s] Retrieving "B" SIDs                                
 
- [████████████████████████████████████████] 100% [00m:00s] "B"'s SIDs validated                                                               
+ [████████████████████████████████████████] 100% [00m:00s] "B"'s SIDs validated                             
 
 
 m_engine

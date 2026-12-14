@@ -38,9 +38,9 @@ sim$place_cell("A", 500, 500)
 # get snapshot information
 sim$get_snapshot_info()
 #>                  time clock cells
-#> 1 2026-08-26 22:27:51     0     1
+#> 1 2026-12-14 21:24:37     0     1
 #>                                                                                                   file
-#> 1 /var/folders/tb/jqmdpgxs2t5129bny6pb96680000gn/T/ProCESS_alberto_434998f1/snapshot_659f90da8e9a9.dat
+#> 1 /var/folders/tb/jqmdpgxs2t5129bny6pb96680000gn/T/ProCESS_alberto_6714ade8/snapshot_6629dd4aeec2a.dat
 
 # get the simulation's snapshot triggers
 sim$snapshot_triggers
@@ -58,29 +58,29 @@ sim$snapshot_triggers
 # let the simulation evolve until consists of 5000 cells
 sim$run_up_to_size("A", 4000)
 #> 
- [███████████-----------------------------] 25% [00m:00s] Saving snapshot                                                                     
+ [███████████-----------------------------] 25% [00m:00s] Saving snapshot                                   
 
- [█████████████████████-------------------] 50% [00m:00s] Saving snapshot                                                                     
+ [█████████████████████-------------------] 50% [00m:00s] Saving snapshot                                   
 
- [███████████████████████████████---------] 75% [00m:00s] Saving snapshot                                                                     
+ [███████████████████████████████---------] 75% [00m:00s] Saving snapshot                                   
 
- [████████████████████████████████████████] 100% [00m:00s] Saving snapshot                                                                    
+ [████████████████████████████████████████] 100% [00m:00s] Saving snapshot                                  
 
 
 # get snapshot information
 sim$get_snapshot_info()
 #>                  time    clock cells
-#> 1 2026-08-26 22:27:51 0.000000     1
-#> 2 2026-08-26 22:27:51 4.858114  1001
-#> 3 2026-08-26 22:27:51 6.086508  2001
-#> 4 2026-08-26 22:27:51 6.975337  3001
-#> 5 2026-08-26 22:27:51 7.718603  4000
+#> 1 2026-12-14 21:24:37 0.000000     1
+#> 2 2026-12-14 21:24:37 4.858114  1001
+#> 3 2026-12-14 21:24:37 6.086508  2001
+#> 4 2026-12-14 21:24:37 6.975337  3001
+#> 5 2026-12-14 21:24:37 7.718603  4000
 #>                                                                                                   file
-#> 1 /var/folders/tb/jqmdpgxs2t5129bny6pb96680000gn/T/ProCESS_alberto_434998f1/snapshot_659f90da8e9a9.dat
-#> 2 /var/folders/tb/jqmdpgxs2t5129bny6pb96680000gn/T/ProCESS_alberto_434998f1/snapshot_659f90da9450e.dat
-#> 3 /var/folders/tb/jqmdpgxs2t5129bny6pb96680000gn/T/ProCESS_alberto_434998f1/snapshot_659f90da9a9d9.dat
-#> 4 /var/folders/tb/jqmdpgxs2t5129bny6pb96680000gn/T/ProCESS_alberto_434998f1/snapshot_659f90daa368d.dat
-#> 5 /var/folders/tb/jqmdpgxs2t5129bny6pb96680000gn/T/ProCESS_alberto_434998f1/snapshot_659f90daac6bf.dat
+#> 1 /var/folders/tb/jqmdpgxs2t5129bny6pb96680000gn/T/ProCESS_alberto_6714ade8/snapshot_6629dd4aeec2a.dat
+#> 2 /var/folders/tb/jqmdpgxs2t5129bny6pb96680000gn/T/ProCESS_alberto_6714ade8/snapshot_6629dd4af3356.dat
+#> 3 /var/folders/tb/jqmdpgxs2t5129bny6pb96680000gn/T/ProCESS_alberto_6714ade8/snapshot_6629dd4af92e8.dat
+#> 4 /var/folders/tb/jqmdpgxs2t5129bny6pb96680000gn/T/ProCESS_alberto_6714ade8/snapshot_6629dd4b00b45.dat
+#> 5 /var/folders/tb/jqmdpgxs2t5129bny6pb96680000gn/T/ProCESS_alberto_6714ade8/snapshot_6629dd4b096cf.dat
 
 # set new snapshot triggers: get a snapshot every 30 seconds, every 10
 # simulated time units, and every 1000 new cells (because set previously)
@@ -114,57 +114,63 @@ sim$snapshot_triggers
 # let the simulation evolve for other 20 time units
 sim$run_up_to_time(sim$get_clock() + 20)
 #> 
- [███████████████████---------------------] 45% [00m:00s] Saving snapshot                                                                     
+ [███████████████████---------------------] 45% [00m:00s] Saving snapshot                                   
 
- [█████████████████████-------------------] 50% [00m:00s] Cells: 18265                                                                        
+ [█████████████████████-------------------] 50% [00m:00s] Cells: 17775                                      
 
- [█████████████████████████---------------] 61% [00m:01s] Cells: 28431                                                                        
+ [█████████████████████████---------------] 60% [00m:01s] Cells: 27096                                      
 
- [██████████████████████████--------------] 63% [00m:01s] Saving snapshot                                                                     
+ [██████████████████████████--------------] 63% [00m:01s] Saving snapshot                                   
 
- [████████████████████████████------------] 68% [00m:02s] Cells: 36724                                                                        
+ [███████████████████████████-------------] 67% [00m:02s] Cells: 35294                                      
 
- [██████████████████████████████----------] 74% [00m:03s] Cells: 44053                                                                        
+ [█████████████████████████████-----------] 72% [00m:03s] Cells: 41199                                      
 
- [████████████████████████████████--------] 79% [00m:04s] Cells: 50615                                                                        
+ [███████████████████████████████---------] 76% [00m:04s] Cells: 47479                                      
 
- [█████████████████████████████████-------] 81% [00m:04s] Saving snapshot                                                                     
+ [█████████████████████████████████-------] 80% [00m:05s] Cells: 53164                                      
 
- [██████████████████████████████████------] 83% [00m:05s] Cells: 56844                                                                        
+ [█████████████████████████████████-------] 81% [00m:05s] Saving snapshot                                   
 
- [███████████████████████████████████-----] 86% [00m:06s] Cells: 62331                                                                        
+ [██████████████████████████████████------] 83% [00m:06s] Cells: 57352                                      
 
- [█████████████████████████████████████---] 90% [00m:07s] Cells: 67672                                                                        
+ [███████████████████████████████████-----] 86% [00m:07s] Cells: 61581                                      
 
- [█████████████████████████████████████---] 92% [00m:08s] Cells: 72215                                                                        
+ [████████████████████████████████████----] 89% [00m:08s] Cells: 66047                                      
 
- [███████████████████████████████████████-] 95% [00m:09s] Cells: 76355                                                                        
+ [█████████████████████████████████████---] 91% [00m:09s] Cells: 70383                                      
 
- [███████████████████████████████████████-] 97% [00m:10s] Cells: 80738                                                                        
+ [██████████████████████████████████████--] 93% [00m:10s] Cells: 73644                                      
 
- [████████████████████████████████████████] 100% [00m:11s] Saving snapshot                                                                    
+ [███████████████████████████████████████-] 95% [00m:11s] Cells: 76578                                      
+
+ [███████████████████████████████████████-] 97% [00m:12s] Cells: 80736                                      
+
+ [████████████████████████████████████████] 99% [00m:13s] Cells: 83800                                      
+
+ [████████████████████████████████████████] 100% [00m:13s] Saving snapshot                                  
 
 
 # get snapshot information
 sim$get_snapshot_info()
 #>                  time     clock cells
-#> 1 2026-08-26 22:27:51  0.000000     1
-#> 2 2026-08-26 22:27:51  4.858114  1001
-#> 3 2026-08-26 22:27:51  6.086508  2001
-#> 4 2026-08-26 22:27:51  6.975337  3001
-#> 5 2026-08-26 22:27:51  7.718603  4000
-#> 6 2026-08-26 22:27:51 12.718639 14173
-#> 7 2026-08-26 22:27:53 17.718647 30895
-#> 8 2026-08-26 22:27:56 22.718651 54792
-#> 9 2026-08-26 22:28:03 27.718607 85008
+#> 1 2026-12-14 21:24:37  0.000000     1
+#> 2 2026-12-14 21:24:37  4.858114  1001
+#> 3 2026-12-14 21:24:37  6.086508  2001
+#> 4 2026-12-14 21:24:37  6.975337  3001
+#> 5 2026-12-14 21:24:37  7.718603  4000
+#> 6 2026-12-14 21:24:38 12.718639 14173
+#> 7 2026-12-14 21:24:40 17.718647 30895
+#> 8 2026-12-14 21:24:44 22.718651 54792
+#> 9 2026-12-14 21:24:52 27.718607 85008
 #>                                                                                                   file
-#> 1 /var/folders/tb/jqmdpgxs2t5129bny6pb96680000gn/T/ProCESS_alberto_434998f1/snapshot_659f90da8e9a9.dat
-#> 2 /var/folders/tb/jqmdpgxs2t5129bny6pb96680000gn/T/ProCESS_alberto_434998f1/snapshot_659f90da9450e.dat
-#> 3 /var/folders/tb/jqmdpgxs2t5129bny6pb96680000gn/T/ProCESS_alberto_434998f1/snapshot_659f90da9a9d9.dat
-#> 4 /var/folders/tb/jqmdpgxs2t5129bny6pb96680000gn/T/ProCESS_alberto_434998f1/snapshot_659f90daa368d.dat
-#> 5 /var/folders/tb/jqmdpgxs2t5129bny6pb96680000gn/T/ProCESS_alberto_434998f1/snapshot_659f90daac6bf.dat
-#> 6 /var/folders/tb/jqmdpgxs2t5129bny6pb96680000gn/T/ProCESS_alberto_434998f1/snapshot_659f90db52ad1.dat
-#> 7 /var/folders/tb/jqmdpgxs2t5129bny6pb96680000gn/T/ProCESS_alberto_434998f1/snapshot_659f90dcdf189.dat
-#> 8 /var/folders/tb/jqmdpgxs2t5129bny6pb96680000gn/T/ProCESS_alberto_434998f1/snapshot_659f90e012b6d.dat
-#> 9 /var/folders/tb/jqmdpgxs2t5129bny6pb96680000gn/T/ProCESS_alberto_434998f1/snapshot_659f90e6124d9.dat
+#> 1 /var/folders/tb/jqmdpgxs2t5129bny6pb96680000gn/T/ProCESS_alberto_6714ade8/snapshot_6629dd4aeec2a.dat
+#> 2 /var/folders/tb/jqmdpgxs2t5129bny6pb96680000gn/T/ProCESS_alberto_6714ade8/snapshot_6629dd4af3356.dat
+#> 3 /var/folders/tb/jqmdpgxs2t5129bny6pb96680000gn/T/ProCESS_alberto_6714ade8/snapshot_6629dd4af92e8.dat
+#> 4 /var/folders/tb/jqmdpgxs2t5129bny6pb96680000gn/T/ProCESS_alberto_6714ade8/snapshot_6629dd4b00b45.dat
+#> 5 /var/folders/tb/jqmdpgxs2t5129bny6pb96680000gn/T/ProCESS_alberto_6714ade8/snapshot_6629dd4b096cf.dat
+#> 6 /var/folders/tb/jqmdpgxs2t5129bny6pb96680000gn/T/ProCESS_alberto_6714ade8/snapshot_6629dd4bb70f5.dat
+#> 7 /var/folders/tb/jqmdpgxs2t5129bny6pb96680000gn/T/ProCESS_alberto_6714ade8/snapshot_6629dd4d64146.dat
+#> 8 /var/folders/tb/jqmdpgxs2t5129bny6pb96680000gn/T/ProCESS_alberto_6714ade8/snapshot_6629dd51239b9.dat
+#> 9 /var/folders/tb/jqmdpgxs2t5129bny6pb96680000gn/T/ProCESS_alberto_6714ade8/snapshot_6629dd58aed44.dat
 ```

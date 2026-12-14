@@ -83,7 +83,7 @@ plot_tissue(simulation)
   A function whose input is the result of
   [`TissueSimulation$get_cells()`](https://caravagnalab.github.io/ProCESS/1.3/reference/TissueSimulation-cash-get_cells.md)
   and that returns a real vector whose values are in the interval
-  \\\[0,1\]\\ and whose length is the number of rows in the input data
+  \\(\[0,1\]\\) and whose length is the number of rows in the input data
   frame. Each value in the output is used as alpha level of the
   corresponding cell. When the parameter is set to `NULL`, all tumour
   simulation cells have alpha level `1` (default: `NULL`).
@@ -210,8 +210,8 @@ label_function <- function(cells) {
                            & cells$position_x <= 400
                            & cells$position_y >= 300
                            & cells$position_y <= 500,
-                           .data$mutant,
-                           paste(.data$mutant, "outside"))) %>%
+                           mutant,
+                           paste(mutant, "outside"))) %>%
     pull(label)
 }
 

@@ -25,6 +25,13 @@ simulate_seq(phylo_forest)
   The reference genome (default: NULL to use the mutation engine
   reference genome).
 
+- target_regions:
+
+  Either `NULL` or a data frame reporting target regions. The data frame
+  columns are `chr`, `begin`, and `end`. Each row of the data frame
+  corresponds to a target region (default: `NULL`, i.e., all the
+  reference genome).
+
 - chromosomes:
 
   The chromosomes that must be considered (default: `NULL`, i.e., all
@@ -32,20 +39,39 @@ simulate_seq(phylo_forest)
 
 - coverage:
 
-  The sequencing coverage (default: \\10\\).
+  The sequencing coverage (default: \\(10\\)).
 
 - read_size:
 
-  The read size (default: \\150\\).
+  The read size (default: \\(150\\)).
 
 - insert_size_mean:
 
-  The insert size mean. Use 0 for single read sequencing and any value
-  greater than 0 for pair read sequencing (default: \\0\\).
+  The insert size mean. Any value smaller than the `read_size` produces
+  single read sequencing. Any value greater than `read_size` triggers
+  pair read sequencing (default: \\(0\\)).
 
 - insert_size_stddev:
 
-  The insert size standard deviation. (default: \\10\\).
+  The insert size standard deviation. (default: \\(100\\)).
+
+- max_insert_size:
+
+  The maximum length of inserts (default: @p insert_size_mean + 10 \* @p
+  insert_size_stddev ).
+
+- PCR_cycles:
+
+  The number of PCR cycles that amplify the insert fragment.
+
+- PCR_efficiency:
+
+  The efficiency of the PCR amplification, i.e., the probability of
+  fragment duplication per cycle.
+
+- PCR_error_rate:
+
+  The error rate in PCR duplicated fragments.
 
 - output_dir:
 
@@ -63,7 +89,7 @@ simulate_seq(phylo_forest)
 
   The ratio between the number of sample tumour cell and that of all the
   cells, i.e., tumour and normal ones. This value must belong to the
-  interval \\\[0,1\]\\ (default: \\1\\).
+  interval \\(\[0,1\]\\) (default: \\(1\\)).
 
 - with_normal_sample:
 
@@ -104,7 +130,10 @@ simulate_seq(phylo_forest)
 
 - quiet:
 
-  A Boolean flag to enable/disable the progress bar (default: `FALSE`).
+  An optional Boolean flag to enable/disable console output. When not
+  specified, the console is used according to the result of
+  [`are_progress_bars_enabled()`](https://caravagnalab.github.io/ProCESS/1.3/reference/are_progress_bars_enabled.md)
+  (optional).
 
 ## Value
 

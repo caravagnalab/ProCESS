@@ -19,5 +19,5 @@ sim <- TissueSimulation()
 
 # Expecting "test"
 sim$get_name()
-#> [1] "ProCESS_20260826-222712"
+#> [1] "ProCESS_20261214-212353"
 ```
