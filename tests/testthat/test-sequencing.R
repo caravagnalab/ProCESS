@@ -477,3 +477,192 @@ test_that("simulate_normal_seq() supports PCR amplification", {
                                    PCR_error_rate = 1, write_SAM = FALSE),
                "PCR_error_rate\" must be a value in \\[0,1\\)")
 })
+
+# ---------------------------------------------------------------------------
+# SAM coverage
+# ---------------------------------------------------------------------------
+
+# Read the alignments of all the SAM files in a directory
+read_SAM_reads <- function(dir) {
+  sam_files <- list.files(dir, pattern = "\\.sam$", recursive = TRUE,
+                          full.names = TRUE)
+  lines <- unlist(lapply(sam_files, readLines))
+  lines <- lines[!startsWith(lines, "@")]
+  fields <- strsplit(lines, "\t", fixed = TRUE)
+
+  field <- function(i) vapply(fields, `[`, character(1), i)
+  tag <- function(name) {
+    prefix <- paste0(name, ":")
+    vapply(fields, function(f) {
+      value <- f[startsWith(f, prefix)]
+      if (length(value) == 0) NA_character_ else value[1]
+    }, character(1))
+  }
+
+  data.frame(flag = as.integer(field(2)),
+             tlen = as.integer(field(9)),
+             seq_len = nchar(field(10)),
+             RG = sub("^RG:Z:", "", tag("RG")))
+}
+
+# Number of non-N reference bases in the regions.
+#
+# Reads are never placed on N bases; hence, the requested coverage
+# is reached on the remaining bases.
+sequenceable_size <- local({
+  reference <- NULL
+
+  function(forest, regions) {
+    if (is.null(reference)) {
+      lines <- readLines(forest$get_reference_path())
+      headers <- which(startsWith(lines, ">"))
+      ends <- c(headers[-1] - 1, length(lines))
+      reference <<- lapply(seq_along(headers), function(i) {
+        toupper(paste(lines[seq(headers[i] + 1, ends[i])], collapse = ""))
+      })
+      names(reference) <<- sub("^>(\\S+).*", "\\1", lines[headers])
+    }
+
+    sum(vapply(seq_len(nrow(regions)), function(i) {
+      region <- substr(reference[[regions$chr[i]]], regions$begin[i],
+                       regions$end[i])
+      nchar(gsub("N", "", region, fixed = TRUE))
+    }, numeric(1)))
+  }
+})
+
+# Check that paired reads are flagged as such.
+#
+# A mate whose Hamming distance from the reference is too high (e.g., because
+# it lies on N bases) is discarded, and the remaining read loses its paired
+# flag; this must be a rare event.
+expect_paired_reads <- function(reads, max_insert_size) {
+  orphan <- bitwAnd(reads$flag, 0x1) == 0
+  expect_lt(mean(orphan), 1e-3)
+  expect_true(all(reads$tlen[orphan] == 0))
+  expect_true(all(abs(reads$tlen) <= max_insert_size))
+}
+
+# The coverage of each read group in the SAM files
+SAM_coverage <- function(reads, size) {
+  tapply(reads$seq_len, reads$RG, sum) / size
+}
+
+# Simulate sequencing on the example target regions, write the SAM
+# files, and return the corresponding reads
+simulate_SAM <- function(seq_function, forest, ...) {
+  out_dir <- file.path(withr::local_tempdir(.local_envir = parent.frame()),
+                       "SAM")
+
+  res <- seq_function(forest, seed = 1,
+                      target_regions = example_target_regions(),
+                      write_SAM = TRUE, output_dir = out_dir, ...)
+
+  list(result = res, reads = read_SAM_reads(out_dir))
+}
+
+test_that("SAM coverage of simulate_seq() matches single-read parameters", {
+  disable_progress_bars()
+
+  forest <- example("PhylogeneticForest")
+  size <- sequenceable_size(forest, example_target_regions())
+
+  sim <- simulate_SAM(simulate_seq, forest, coverage = 2, read_size = 100,
+                      with_normal_sample = FALSE)
+  reads <- sim$reads
+
+  expect_setequal(unique(reads$RG), forest$get_samples_info()$name)
+  expect_true(all(reads$seq_len == 100))
+  expect_true(all(bitwAnd(reads$flag, 0x1) == 0))
+
+  coverage <- SAM_coverage(reads, size)
+  expect_equal(as.vector(coverage), rep(2, length(coverage)),
+               tolerance = 0.05)
+})
+
+test_that("SAM coverage of simulate_seq() matches paired-read parameters", {
+  disable_progress_bars()
+
+  forest <- example("PhylogeneticForest")
+  size <- sequenceable_size(forest, example_target_regions())
+
+  sim <- simulate_SAM(simulate_seq, forest, coverage = 3, read_size = 120,
+                      insert_size_mean = 300, insert_size_stddev = 30,
+                      max_insert_size = 400, with_normal_sample = FALSE)
+  reads <- sim$reads
+
+  expect_setequal(unique(reads$RG), forest$get_samples_info()$name)
+  expect_true(all(reads$seq_len == 120))
+  expect_paired_reads(reads, max_insert_size = 400)
+
+  coverage <- SAM_coverage(reads, size)
+  expect_equal(as.vector(coverage), rep(3, length(coverage)),
+               tolerance = 0.05)
+})
+
+test_that("SAM coverage of simulate_seq() accounts for PCR amplification", {
+  disable_progress_bars()
+
+  forest <- example("PhylogeneticForest")
+  size <- sequenceable_size(forest, example_target_regions())
+
+  # each PCR cycle multiplies the expected DNA quantity by
+  # 1 + PCR_efficiency
+  for (efficiency in c(1, 0.5)) {
+    sim <- simulate_SAM(simulate_seq, forest, coverage = 2, PCR_cycles = 2,
+                        PCR_efficiency = efficiency,
+                        with_normal_sample = FALSE)
+
+    coverage <- SAM_coverage(sim$reads, size)
+    expected <- 2 * (1 + efficiency)^2
+    expect_equal(as.vector(coverage), rep(expected, length(coverage)),
+                 tolerance = 0.05)
+  }
+})
+
+test_that("SAM coverage of simulate_normal_seq() matches the parameters", {
+  disable_progress_bars()
+
+  forest <- example("PhylogeneticForest")
+  size <- sequenceable_size(forest, example_target_regions())
+
+  # single reads
+  sim <- simulate_SAM(simulate_normal_seq, forest, coverage = 2,
+                      read_size = 100)
+  reads <- sim$reads
+
+  expect_length(unique(reads$RG), 1)
+  expect_true(all(reads$seq_len == 100))
+  expect_equal(as.vector(SAM_coverage(reads, size)), 2, tolerance = 0.05)
+
+  # paired reads: the coverage exceeds the DNA quantity of a single diploid
+  # genome, i.e., 2 * (2 * read_size) / insert_size_mean = 1.6
+  sim <- simulate_SAM(simulate_normal_seq, forest, coverage = 3,
+                      read_size = 120, insert_size_mean = 300,
+                      insert_size_stddev = 30, max_insert_size = 400)
+  reads <- sim$reads
+
+  expect_length(unique(reads$RG), 1)
+  expect_true(all(reads$seq_len == 120))
+  expect_paired_reads(reads, max_insert_size = 400)
+  expect_equal(as.vector(SAM_coverage(reads, size)), 3, tolerance = 0.05)
+})
+
+test_that("SAM coverage of simulate_seq() does not depend on purity", {
+  disable_progress_bars()
+
+  forest <- example("PhylogeneticForest")
+  size <- sequenceable_size(forest, example_target_regions())
+
+  # both the tumour samples, which contain wild-type contaminants, and
+  # the normal sample achieve the aimed coverage
+  sim <- simulate_SAM(simulate_seq, forest, coverage = 2, purity = 0.5,
+                      with_normal_sample = TRUE)
+  reads <- sim$reads
+
+  expect_length(unique(reads$RG), length(forest$get_samples_info()$name) + 1)
+
+  coverage <- SAM_coverage(reads, size)
+  expect_equal(as.vector(coverage), rep(2, length(coverage)),
+               tolerance = 0.05)
+})
